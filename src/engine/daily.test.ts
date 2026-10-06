@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { puzzleFile } from './__fixtures__/data.ts';
 import {
   contentIndexForNumber,
+  dateForPuzzleNumber,
   formatCountdown,
   formatPuzzleNumber,
   getQueryParam,
@@ -42,6 +43,16 @@ describe('puzzleNumberForDate', () => {
 
   it('rejects a malformed epoch', () => {
     expect(() => puzzleNumberForDate(local(2026, 10, 6), '10/06/2026')).toThrow(/Invalid date/);
+  });
+});
+
+describe('dateForPuzzleNumber', () => {
+  it('is the local date on which a number is the daily puzzle', () => {
+    expect(dateForPuzzleNumber(1, EPOCH)).toEqual(new Date(2026, 9, 6));
+    expect(dateForPuzzleNumber(27, EPOCH)).toEqual(new Date(2026, 10, 1));
+    for (const n of [1, 2, 30, 200]) {
+      expect(puzzleNumberForDate(dateForPuzzleNumber(n, EPOCH), EPOCH)).toBe(n);
+    }
   });
 });
 

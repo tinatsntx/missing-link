@@ -87,6 +87,12 @@ export function resolvePuzzle(search: string, date: Date, data: PuzzleFile): Res
   return { number, todayNumber, puzzle, fromParam: param !== null, reset: parseResetParam(search) };
 }
 
+/** Local calendar date on which a puzzle number is (or was) the daily puzzle. */
+export function dateForPuzzleNumber(number: number, epoch: string): Date {
+  const [y, m, d] = parseIsoDate(epoch);
+  return new Date(y, m, d + (number - 1));
+}
+
 /** "#001" style label: zero-padded to at least 3 digits. */
 export function formatPuzzleNumber(number: number): string {
   return String(number).padStart(3, '0');
