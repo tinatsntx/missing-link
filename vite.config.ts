@@ -2,13 +2,16 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { viteSingleFile } from 'vite-plugin-singlefile';
+import { readFileSync } from 'node:fs';
 
 // The production build is one self-contained dist/index.html (JS, CSS and
 // puzzle data inlined) so it can be opened straight from disk via file://.
 export default defineConfig({
   // Relative base so nothing ever resolves against the filesystem root.
   base: './',
-  plugins: [react(), viteSingleFile({ removeViteModuleLoader: true })],
+  plugins: [{ name: 'pack-dictionary', enforce: 'pre', load(id) {
+    if (id.endsWith('/words5.txt?raw')) return `export default ${JSON.stringify(readFileSync(id.slice(0, -4), 'utf8').replace(/\s/g, ''))}`;
+  } }, react(), viteSingleFile({ removeViteModuleLoader: true })],
   build: {
     target: 'es2022',
     reportCompressedSize: false,
@@ -21,7 +24,7 @@ export default defineConfig({
     strictPort: true,
   },
   test: {
-    include: ['src/**/*.test.ts', 'scripts/**/*.test.ts'],
+    include: ['src/**/*.test.ts', 'scripts/**/*.test.ts', 'server/**/*.test.ts'],
     environment: 'node',
     coverage: {
       provider: 'v8',

@@ -3,6 +3,12 @@ import { puzzleFile, validWords, wordListText } from './__fixtures__/data.ts';
 import { buildValidWords, parseWordList } from './words.ts';
 
 describe('parseWordList', () => {
+  it('reads the fixed-width production dictionary without changing any word', () => {
+    expect(parseWordList('appleberry')).toEqual(['APPLE','BERRY']);
+    expect(parseWordList('apple')).toEqual(['APPLE']);
+    expect(parseWordList('apples')).toEqual(['APPLES']);
+    expect(parseWordList(wordListText.replace(/\s/g, ''))).toEqual(parseWordList(wordListText));
+  });
   it('uppercases, trims and skips blank lines, with LF or CRLF endings', () => {
     expect(parseWordList('apple\nberry\n\n')).toEqual(['APPLE', 'BERRY']);
     expect(parseWordList('apple\r\nberry\r\n')).toEqual(['APPLE', 'BERRY']);

@@ -89,11 +89,11 @@ test('?reset=1 clears saved state for the loaded puzzle only', async ({ page }) 
 
 test('?p=N loads that puzzle and saves under its own number', async ({ page }) => {
   await skipHelp(page);
-  await page.goto('/?p=9'); // past the last stored puzzle: content cycles to #2
-  await expect(page.locator('.issue-number')).toHaveText('#009');
+  await page.goto('/?p=367'); // past the 365-day bank: content cycles to #2
+  await expect(page.locator('.issue-number')).toHaveText('#367');
   await expect(page.locator('.card[data-card="UMAMI"]')).toBeVisible();
   await linkByClick(page, ['SOUR', 'BITTER', 'UMAMI']);
   await expect(panel(page)).toBeVisible();
   const keys = await page.evaluate(() => Object.keys(localStorage).filter((k) => k.includes(':game:')));
-  expect(keys).toEqual([KEY.game(9)]);
+  expect(keys).toEqual([KEY.game(367)]);
 });
