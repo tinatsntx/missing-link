@@ -1,0 +1,493 @@
+{
+  "version": 1,
+  "epoch": "2026-10-06",
+  "puzzles": [
+    {
+      "id": 1,
+      "groups": [
+        {
+          "category": "Fish",
+          "difficulty": 1,
+          "cards": [
+            "BASS",
+            "PERCH",
+            "SOLE"
+          ],
+          "answer": "SHARK",
+          "rivals": [
+            "SKATE"
+          ],
+          "wheel": "HSTRALKE",
+          "explain": "Bass, perch, sole, shark: all fish."
+        },
+        {
+          "category": "Musical instruments",
+          "difficulty": 2,
+          "cards": [
+            "HARP",
+            "ORGAN",
+            "FLUTE"
+          ],
+          "answer": "VIOLA",
+          "rivals": [
+            "PIANO"
+          ],
+          "wheel": "LAPNITOV",
+          "explain": "Harp, organ, flute, viola: all instruments."
+        },
+        {
+          "category": "Things you can cast",
+          "difficulty": 3,
+          "cards": [
+            "VOTE",
+            "SHADOW",
+            "SPELL"
+          ],
+          "answer": "DOUBT",
+          "rivals": [
+            "STONE"
+          ],
+          "wheel": "UDTBSNEO",
+          "explain": "Cast a vote, cast a shadow, cast a spell, cast doubt."
+        },
+        {
+          "category": "___ paper",
+          "difficulty": 4,
+          "cards": [
+            "WALL",
+            "NEWS",
+            "SAND"
+          ],
+          "answer": "GRAPH",
+          "rivals": [
+            "SCRAP"
+          ],
+          "wheel": "PCEHGRAS",
+          "explain": "Wallpaper, newspaper, sandpaper, graph paper."
+        }
+      ],
+      "designNotes": [
+        "BASS is also an instrument",
+        "SOLE and ORGAN both have body meanings"
+      ]
+    },
+    {
+      "id": 2,
+      "groups": [
+        {
+          "category": "Basic tastes",
+          "difficulty": 1,
+          "cards": [
+            "SOUR",
+            "BITTER",
+            "UMAMI"
+          ],
+          "answer": "SALTY",
+          "rivals": [
+            "SWEET"
+          ],
+          "wheel": "ASTYWELE",
+          "explain": "Sour, bitter, umami, salty: four of the five basic tastes."
+        },
+        {
+          "category": "Currencies",
+          "difficulty": 2,
+          "cards": [
+            "YEN",
+            "EURO",
+            "PESO"
+          ],
+          "answer": "DINAR",
+          "rivals": [
+            "FRANC"
+          ],
+          "wheel": "ODICNRFA",
+          "explain": "Yen, euro, peso, dinar: all currencies."
+        },
+        {
+          "category": "Things you draw",
+          "difficulty": 3,
+          "cards": [
+            "BATH",
+            "BREATH",
+            "FIRE"
+          ],
+          "answer": "CROWD",
+          "rivals": [
+            "SWORD",
+            "STRAW",
+            "CARDS"
+          ],
+          "wheel": "RCOWSTAD",
+          "explain": "Draw a bath, draw breath, draw fire, draw a crowd."
+        },
+        {
+          "category": "Fire___",
+          "difficulty": 4,
+          "cards": [
+            "WORK",
+            "WOOD",
+            "ARM"
+          ],
+          "answer": "STORM",
+          "rivals": [
+            "ALARM"
+          ],
+          "wheel": "SRAALTOM",
+          "explain": "Firework, firewood, firearm, firestorm."
+        }
+      ],
+      "designNotes": [
+        "FIRE sits in the draw group but begs to join WORK, WOOD, ARM",
+        "YEN and UMAMI are both Japanese"
+      ]
+    },
+    {
+      "id": 3,
+      "groups": [
+        {
+          "category": "Trees",
+          "difficulty": 1,
+          "cards": [
+            "OAK",
+            "ELM",
+            "ASH"
+          ],
+          "answer": "BIRCH",
+          "rivals": [
+            "CEDAR"
+          ],
+          "wheel": "ACRBHEID",
+          "explain": "Oak, elm, ash, birch: all trees."
+        },
+        {
+          "category": "In a deck of cards",
+          "difficulty": 2,
+          "cards": [
+            "ACE",
+            "KING",
+            "CLUB"
+          ],
+          "answer": "SPADE",
+          "rivals": [
+            "HEART"
+          ],
+          "wheel": "DAHETRSP",
+          "explain": "Ace, king, club, spade: all in a deck of cards."
+        },
+        {
+          "category": "___room",
+          "difficulty": 3,
+          "cards": [
+            "MUSH",
+            "BALL",
+            "SHOW"
+          ],
+          "answer": "ELBOW",
+          "rivals": [
+            "BOARD"
+          ],
+          "wheel": "BDLWAOER",
+          "explain": "Mushroom, ballroom, showroom, elbow room."
+        },
+        {
+          "category": "___fly",
+          "difficulty": 4,
+          "cards": [
+            "BUTTER",
+            "DRAGON",
+            "FRUIT"
+          ],
+          "answer": "HORSE",
+          "rivals": [
+            "HOUSE"
+          ],
+          "wheel": "HEOSDRUN",
+          "explain": "Butterfly, dragonfly, fruit fly, horsefly."
+        }
+      ],
+      "designNotes": [
+        "ACE, CLUB, BALL looks like golf"
+      ]
+    },
+    {
+      "id": 4,
+      "groups": [
+        {
+          "category": "Dances",
+          "difficulty": 1,
+          "cards": [
+            "FOXTROT",
+            "BALLET",
+            "JIG"
+          ],
+          "answer": "TANGO",
+          "rivals": [
+            "SWING"
+          ],
+          "wheel": "ITOGASWN",
+          "explain": "Foxtrot, ballet, jig, tango: all dances."
+        },
+        {
+          "category": "Birds",
+          "difficulty": 2,
+          "cards": [
+            "OWL",
+            "WREN",
+            "HAWK"
+          ],
+          "answer": "HERON",
+          "rivals": [
+            "RAVEN",
+            "CRANE"
+          ],
+          "wheel": "HECNORAV",
+          "explain": "Owl, wren, hawk, heron: all birds."
+        },
+        {
+          "category": "Break a ___",
+          "difficulty": 3,
+          "cards": [
+            "ICE",
+            "NEWS",
+            "RECORD"
+          ],
+          "answer": "HABIT",
+          "rivals": [
+            "HEART",
+            "BREAD"
+          ],
+          "wheel": "RHIBETDA",
+          "explain": "Break the ice, break the news, break a record, break a habit."
+        },
+        {
+          "category": "___cake",
+          "difficulty": 4,
+          "cards": [
+            "PAN",
+            "CUP",
+            "CHEESE"
+          ],
+          "answer": "LAYER",
+          "rivals": [
+            "ANGEL"
+          ],
+          "wheel": "GNRLATEY",
+          "explain": "Pancake, cupcake, cheesecake, layer cake."
+        }
+      ],
+      "designNotes": [
+        "FOX(trot), OWL, WREN, HAWK reads like animals",
+        "ICE could be ice dancing"
+      ]
+    },
+    {
+      "id": 5,
+      "groups": [
+        {
+          "category": "Greek letters",
+          "difficulty": 1,
+          "cards": [
+            "PI",
+            "MU",
+            "RHO"
+          ],
+          "answer": "SIGMA",
+          "rivals": [
+            "OMEGA"
+          ],
+          "wheel": "OGISLMAE",
+          "explain": "Pi, mu, rho, sigma: all Greek letters."
+        },
+        {
+          "category": "Gemstones",
+          "difficulty": 2,
+          "cards": [
+            "RUBY",
+            "JADE",
+            "OPAL"
+          ],
+          "answer": "AMBER",
+          "rivals": [
+            "PEARL",
+            "BERYL"
+          ],
+          "wheel": "RBMELYAP",
+          "explain": "Ruby, jade, opal, amber: all gemstones."
+        },
+        {
+          "category": "Herbs",
+          "difficulty": 3,
+          "cards": [
+            "SAGE",
+            "DILL",
+            "MINT"
+          ],
+          "answer": "BASIL",
+          "rivals": [
+            "ANISE"
+          ],
+          "wheel": "SBRNILEA",
+          "explain": "Sage, dill, mint, basil: all herbs."
+        },
+        {
+          "category": "___ball",
+          "difficulty": 4,
+          "cards": [
+            "SNOW",
+            "BASKET",
+            "FOOT"
+          ],
+          "answer": "CURVE",
+          "rivals": [
+            "SCREW"
+          ],
+          "wheel": "CSURWVEO",
+          "explain": "Snowball, basketball, football, curveball."
+        }
+      ],
+      "designNotes": [
+        "SAGE, MINT, JADE, RUBY are all shades of color"
+      ]
+    },
+    {
+      "id": 6,
+      "groups": [
+        {
+          "category": "Fruit",
+          "difficulty": 1,
+          "cards": [
+            "KIWI",
+            "FIG",
+            "PEAR"
+          ],
+          "answer": "GRAPE",
+          "rivals": [
+            "MANGO"
+          ],
+          "wheel": "ERGAPNOM",
+          "explain": "Kiwi, fig, pear, grape: all fruit."
+        },
+        {
+          "category": "Dog breeds",
+          "difficulty": 2,
+          "cards": [
+            "PUG",
+            "POODLE",
+            "BEAGLE"
+          ],
+          "answer": "CORGI",
+          "rivals": [
+            "BOXER"
+          ],
+          "wheel": "XCGBEOIR",
+          "explain": "Pug, poodle, beagle, corgi: all dog breeds."
+        },
+        {
+          "category": "Things with shells",
+          "difficulty": 3,
+          "cards": [
+            "EGG",
+            "TURTLE",
+            "OYSTER"
+          ],
+          "answer": "ACORN",
+          "rivals": [
+            "PECAN",
+            "PRAWN"
+          ],
+          "wheel": "PRECWOAN",
+          "explain": "Egg, turtle, oyster, acorn: each has a shell."
+        },
+        {
+          "category": "___board",
+          "difficulty": 4,
+          "cards": [
+            "KEY",
+            "SURF",
+            "DASH"
+          ],
+          "answer": "SCORE",
+          "rivals": [
+            "STORY"
+          ],
+          "wheel": "TSCOEYRA",
+          "explain": "Keyboard, surfboard, dashboard, scoreboard."
+        }
+      ],
+      "designNotes": [
+        "KIWI is also a bird that lays an EGG",
+        "KEY lime tempts the fruit group"
+      ]
+    },
+    {
+      "id": 7,
+      "groups": [
+        {
+          "category": "Months",
+          "difficulty": 1,
+          "cards": [
+            "MAY",
+            "JUNE",
+            "JULY"
+          ],
+          "answer": "MARCH",
+          "rivals": [
+            "APRIL"
+          ],
+          "wheel": "PIHLMCAR",
+          "explain": "May, June, July, March: all months."
+        },
+        {
+          "category": "Weather",
+          "difficulty": 2,
+          "cards": [
+            "HAIL",
+            "SNOW",
+            "FOG"
+          ],
+          "answer": "FROST",
+          "rivals": [
+            "STORM"
+          ],
+          "wheel": "EAROTMSF",
+          "explain": "Hail, snow, fog, frost: all weather."
+        },
+        {
+          "category": "Catch a ___",
+          "difficulty": 3,
+          "cards": [
+            "COLD",
+            "BUS",
+            "WAVE"
+          ],
+          "answer": "TRAIN",
+          "rivals": [
+            "BREAK"
+          ],
+          "wheel": "TRBNKIEA",
+          "explain": "Catch a cold, catch a bus, catch a wave, catch a train."
+        },
+        {
+          "category": "___fall",
+          "difficulty": 4,
+          "cards": [
+            "RAIN",
+            "LAND",
+            "DOWN"
+          ],
+          "answer": "NIGHT",
+          "rivals": [
+            "SHORT"
+          ],
+          "wheel": "NHGRITOS",
+          "explain": "Rainfall, landfall, downfall, nightfall."
+        }
+      ],
+      "designNotes": [
+        "RAIN, SNOW, COLD and WAVE all feel like weather",
+        "SNOW also makes snowfall"
+      ]
+    }
+  ]
+}
