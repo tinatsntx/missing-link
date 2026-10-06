@@ -17,6 +17,9 @@
     "playwright.config.ts",
     "eslint.config.js",
     "scripts/**/*.ts",
+    "server/**/*.ts",
+    "db/**/*.ts",
+    "drizzle.config.ts",
     "tests/**/*.ts",
     "src/**/*.test.ts",
     "src/**/__fixtures__/**/*.ts"

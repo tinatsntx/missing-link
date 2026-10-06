@@ -1,15 +1,15 @@
 {
   "name": "missing-link",
   "private": true,
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Missing Link: find what connects three words, then build the missing fourth.",
   "type": "module",
   "engines": {
-    "node": ">=22.12.0"
+    "node": ">=22.13.0"
   },
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "tsx scripts/build.ts",
     "preview": "vite preview",
     "typecheck": "tsc -b",
     "lint": "eslint .",
@@ -17,9 +17,16 @@
     "test:watch": "vitest",
     "coverage": "vitest run --coverage",
     "validate": "tsx scripts/validate-puzzles.ts",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "generate:bank": "tsx scripts/generate-bank.ts",
+    "db:generate": "drizzle-kit generate",
+    "db:local": "wrangler d1 migrations apply missing-link-local --local",
+    "dev:online": "wrangler dev --local --port 8787",
+    "test:online": "playwright test --config playwright.online.config.ts",
+    "verify": "node scripts/verify.mjs"
   },
   "dependencies": {
+    "drizzle-orm": "^0.45.3",
     "react": "^19.3.0",
     "react-dom": "^19.3.0"
   },
@@ -34,6 +41,8 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.1.2",
     "@vitest/coverage-v8": "^5.0.3",
+    "drizzle-kit": "^0.31.11",
+    "esbuild": "^0.28.2",
     "eslint": "^10.12.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.7",
@@ -43,6 +52,7 @@
     "typescript-eslint": "^8.71.1",
     "vite": "^8.3.3",
     "vite-plugin-singlefile": "^2.3.3",
-    "vitest": "^5.0.3"
+    "vitest": "^5.0.3",
+    "wrangler": "^4.148.0"
   }
 }
