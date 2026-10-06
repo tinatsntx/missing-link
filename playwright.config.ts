@@ -9,7 +9,7 @@ import { defineConfig, devices } from '@playwright/test';
  * build preinstalled in the cloud container (PLAYWRIGHT_BROWSERS_PATH).
  * On a fresh machine run `npx playwright install chromium` once.
  */
-const PORT = 4173;
+const PORT = 4186;
 
 export default defineConfig({
   testDir: 'tests/e2e',
@@ -35,7 +35,7 @@ export default defineConfig({
   webServer: {
     command: `npm run preview -- --port ${PORT} --strictPort`,
     url: `http://localhost:${PORT}`,
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: false,
     timeout: 60_000,
   },
 });

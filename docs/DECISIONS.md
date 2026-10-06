@@ -2,6 +2,90 @@
 
 This log records judgment calls and every deviation from a SHOULD in `SPEC.md`, newest first.
 
+## 2026-10-06: Owner-authorized v2 expansion (Codex)
+
+- The owner's pasted request explicitly adds times, shared leaderboards, a larger
+  bank, improvement from play, GitHub and ChatGPT Sites. A follow-up makes the
+  game public and adds sign-in perks. These supersede SPEC v1's exclusions;
+  `docs/V2.md` records the expanded contract. Core rules and `data/puzzles.json`
+  remain unchanged.
+- Recovered the seven original commits from `missing-link.bundle` with a mixed
+  reset, preserving working files. The builder agent file remains under
+  `docs/claude-agent`, as supplied. The bundle remains locally and is ignored.
+  Codex already had the correctly attached local project. GitHub source defaults
+  to private; the owner explicitly selected a public playable Site.
+- Added 47 authored group seeds to the 28 original groups. There are 365 distinct
+  daily combinations, not 365 entirely new authored puzzles. Groups recur, with
+  no repeat of the same group during the previous five baseline days. The finite
+  offline schedule cycles after a year. Generation searches wheels against all
+  12,653 words. Answer-reuse warnings are expected and reported in aggregate;
+  other warnings still block generation.
+- The new `___berry` candidate originally needed nine tiles; its reviewed rival
+  became LOGAN before publication. The proposed THUMB/PHOTO wheel made only eight
+  dictionary words, so that unpublished seed was replaced with `___ware`. No
+  original puzzle was edited or repaired to pass validation.
+- Compact group references and a fixed-width packed dictionary keep the offline
+  HTML below 400,000 bytes. The dictionary is byte-for-word equivalent after
+  parsing. Production additionally emits a Worker and migrations; those files
+  are unnecessary for offline play.
+- Wall time starts on the first selection and includes breaks, reloads and
+  animation time. It stops on the final answer, before the player closes results.
+  Online timing uses the server's session and first verified completion. Tiny
+  network differences between the visible stopwatch and ranked time are expected.
+  The stopwatch hides in narrow solve panels to retain the 360×640 layout.
+- Full transcripts are replayed through the existing engine to derive rankings.
+  No client-supplied score, duration or assistance flag is accepted. Transcripts
+  stay on-device for resume and are sent for verification, but are not retained
+  in score or improvement tables. This cannot prevent an inspected offline answer
+  or a determined bot; there are no prizes. Sessions outside the 48-hour timing
+  window and past/future URL previews are practice. Guests may replay; members
+  have a database-enforced unique daily leaderboard entry.
+- Both hints and revealed answers count as help for the separate leaderboard.
+  Guest and member ranking rules are identical. Members get nickname reservation,
+  cloud progress, personal best and recent history, plus a leaderboard member
+  badge. Platform SIWC owns sign-in and sign-out. The Worker trusts verified
+  dispatch headers and does not store users' email addresses. Local tests emulate
+  those headers; they do not demonstrate a real hosted SIWC login.
+- Gameplay stays in the DOM-free engine. Browser adapters handle persistence,
+  networking, wall-clock reads and consent. D1 stores shared records; original
+  safe local storage still supports file:// play and blocked-storage contexts.
+  Cloud progress uses optimistic revisions rather than silently overwriting a
+  second device's progress.
+- Statistics are opt-in. Counts and optional qualitative feedback guide bounded
+  future selection after 20 observations per group. The server chooses among
+  validated combinations, then atomically freezes the day. It does not rewrite
+  clues, change current puzzles, add unreviewed AI clues or evolve game rules.
+  This needs no scheduled job; the first daily request performs the selection.
+  Consent writes are serialized so an in-flight contribution cannot overtake a
+  withdrawal. Offline withdrawal retries on subsequent activity/reload.
+- Account navigation uses links, and statistics consent uses a labeled checkbox;
+  these are the appropriate native controls for the added features. Gameplay
+  controls retain buttons and accessible announcements. Existing light/dark,
+  high-contrast, reduced-motion, keyboard, touch and blocked-storage checks apply.
+- Added two optional WebMCP tools: read the visible board and stage three cards.
+  Neither submits a guess or exposes hidden answers. An emulated browser registry
+  exercises registration, visible state and invalid-input behavior. A genuine
+  supporting WebMCP browser context has not been verified; this optional feature
+  does not block publication.
+- End-to-end tests use an isolated port and refuse an unrelated existing server.
+  The first attempt picked up another game on 4173; those failures were discarded
+  and the correct Missing Link suite was rerun. Windows clean install required
+  stopping this project's running previews to release npm's locked files; the
+  preview is resumed after installation rather than keeping a broken server alive.
+  The acceptance runner uses plain Node (not tsx) so it can reinstall its own
+  dependencies without keeping esbuild.exe locked. Screenshot preparation waits
+  for hosted startup before inspecting responsive controls.
+  Cross-device tests assert restored guesses and member state, since an automatic
+  save may replace the temporary startup notice before it can be observed.
+- Node's built-in SQLite enables real database API tests without a native addon.
+  Minimum Node is 22.13 (24 recommended). All project npm scripts remain portable.
+  Local D1 setup and production schema use generated, schema-only migrations;
+  applied migrations are retained and additions append new migrations.
+- Production dependency audit reports zero vulnerabilities. Development tooling
+  has ten advisories (four moderate, six high), including the inherited singlefile
+  glob chain, Drizzle's legacy loader and local Wrangler image tools. No affected
+  tooling is shipped to players. No forced dependency downgrades were applied.
+
 ## 2026-10-06: Implementation (Claude, model claude-opus-5-5)
 
 Puzzle content was not changed. `npm run validate` passes with 0 errors and 0 warnings.

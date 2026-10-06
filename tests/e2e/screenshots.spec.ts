@@ -61,6 +61,7 @@ for (const variant of VARIANTS) {
         await skipHelp(page);
         await seedGame(page, 1, s.state());
         await page.goto('/?p=1');
+        await expect(page.locator('.app')).toBeVisible();
         await s.prepare?.(page);
         await fontsReady(page);
         // Nothing may overflow sideways.
