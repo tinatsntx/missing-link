@@ -13,6 +13,10 @@ export const KEYS = {
   stats: `${KEY_PREFIX}stats`,
   seenHelp: `${KEY_PREFIX}seen-help`,
   highContrast: `${KEY_PREFIX}high-contrast`,
+  run: (number: number) => `${KEY_PREFIX}run:${number}`,
+  puzzle: (number: number) => `${KEY_PREFIX}puzzle:${number}`,
+  updatedAt: (number: number) => `${KEY_PREFIX}updated:${number}`,
+  consent: `${KEY_PREFIX}play-statistics`,
 } as const;
 
 /** The subset of the Web Storage API we rely on. */

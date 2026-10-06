@@ -70,6 +70,32 @@
   --wheel: clamp(196px, min(30.5dvh, 60vw), 280px);
 }
 
+/* Times and account perks use the same printed ledger as the puzzle. */
+.run-bar { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .3rem 1rem; margin: .5rem 0 1rem; color: var(--ink-2); font-size: .875rem; }
+.run-bar time { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ink); }
+.community { border-top: 2px solid var(--rule); margin: 2rem auto 1rem; padding: 1rem 16px 0; width: 100%; max-width: 672px; }
+.run-bar { padding: 0 16px; width: 100%; max-width: 1120px; margin-left: auto; margin-right: auto; }
+.community p { margin: .75rem 0; line-height: 1.5; }
+.community h2 { font-family: var(--font-display); font-size: 2rem; margin: 1.4rem 0 .5rem; }
+.community summary { cursor: pointer; font-weight: 700; min-height: 44px; padding: .7rem 0; }
+.community summary:focus-visible, .community input:focus-visible, .community select:focus-visible, .community a:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.community input:not([type="checkbox"]), .community select { display: block; width: 100%; min-height: 44px; border: 2px solid var(--card-line); border-radius: 5px; background: var(--card); color: var(--ink); font: inherit; padding: .6rem .75rem; margin: .4rem 0 .7rem; }
+.play-consent { display: flex; align-items: center; gap: .7rem; min-height: 44px; line-height: 1.4; margin-top: 1rem; }
+.play-consent input { appearance: auto; width: 22px; height: 22px; flex-shrink: 0; accent-color: var(--ink); }
+.community-note, .community-status { color: var(--ink-2); font-size: .875rem; }
+.community-status { min-height: 1.5em; }
+.nickname-label, .feedback-label { display: block; margin: 1rem 0 .5rem; }
+.account-link { display: inline-flex; align-items: center; min-height: 44px; margin: .5rem 0; color: var(--ink); }
+.division-controls { display: flex; gap: .5rem; flex-wrap: wrap; }
+.division-controls [aria-pressed="true"] { background: var(--sel-bg); color: var(--sel-fg); }
+.leader-table-wrap { max-width: 100%; overflow-x: auto; }
+.leaderboard table { border-collapse: collapse; width: 100%; font-size: .875rem; }
+.leaderboard th, .leaderboard td { text-align: left; padding: .6rem .3rem; border-bottom: 1px solid var(--rule); font-variant-numeric: tabular-nums; }
+.leaderboard td:nth-child(2) { overflow-wrap: anywhere; }
+.member-label { font-size: .75rem; color: var(--ink-2); }
+.score-history { padding-left: 1.25rem; line-height: 1.8; }
+@media (max-width: 480px) { .run-bar > span:last-child { display: none; } .app[data-view="panel"] .run-bar { display: none; } }
+
 /* Dark theme: follows the OS unless the host page pins a theme with data-theme. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {

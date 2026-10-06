@@ -32,6 +32,9 @@ describe('storage keys', () => {
     expect(KEYS.game(1)).toBe('missing-link:v1:game:1');
     expect(KEYS.stats).toBe('missing-link:v1:stats');
     expect(KEYS.seenHelp).toBe('missing-link:v1:seen-help');
+    expect(KEYS.run(3)).toBe('missing-link:v1:run:3');
+    expect(KEYS.puzzle(3)).toBe('missing-link:v1:puzzle:3');
+    expect(KEYS.updatedAt(3)).toBe('missing-link:v1:updated:3');
   });
 });
 

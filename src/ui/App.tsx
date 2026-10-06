@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { activeProgress, isFinished, summarize, transition } from '../engine/game.ts';
+import { activeProgress, currentWord, isFinished, summarize, transition, unlinkedCards } from '../engine/game.ts';
 import { buildShareText } from '../engine/share.ts';
 import { recordResult, summarizeStats } from '../engine/stats.ts';
 import type { Stats } from '../engine/stats.ts';
@@ -26,6 +26,8 @@ import {
 import { Results } from './Results.tsx';
 import { SolvePanel } from './SolvePanel.tsx';
 import type { PanelUi } from './SolvePanel.tsx';
+import { Community, RunBar } from './Community.tsx';
+import { RunTracker } from '../community.ts';
 
 /** Flip timing (CSS uses the same numbers via custom properties). */
 const FLIP_MS = 420;
@@ -59,6 +61,9 @@ export function App({ boot }: { boot: Boot }) {
   const later = useTimers();
 
   const [game, setGame] = useState<GameState>(boot.state);
+  const [run, setRun] = useState(boot.run);
+  const [communityStatus, setCommunityStatus] = useState(boot.cloudNotice);
+  const [tracker] = useState(() => new RunTracker({ boot, onRun: setRun, onStatus: setCommunityStatus }));
   const gameRef = useRef(game);
   const [stats, setStats] = useState<Stats>(boot.stats);
   const statsRef = useRef<Stats>(boot.stats);
@@ -214,15 +219,57 @@ export function App({ boot }: { boot: Boot }) {
         gameRef.current = t.state;
         setGame(t.state);
         storage.setJSON(KEYS.game(number), t.state);
+        tracker.observe(action, t.events, t.state);
       }
       if (t.events.length) handleEvents(t.events, t.state);
     },
-    [ctx, handleEvents, number],
+    [ctx, handleEvents, number, tracker],
   );
 
   useEffect(() => {
     dispatchRef.current = dispatch;
   }, [dispatch]);
+
+  useEffect(() => {
+    void tracker.finish();
+    if (tracker.run?.token) void tracker.flush();
+    const save = () => { if (document.visibilityState === 'hidden') void tracker.flush(); };
+    document.addEventListener('visibilitychange', save);
+    return () => { tracker.clearTimer(); document.removeEventListener('visibilitychange', save); };
+  }, [tracker]);
+
+  useEffect(() => {
+    const context = (document as Document & { modelContext?: {
+      registerTool: (tool: { name: string; description: string; inputSchema: object;
+        annotations: { readOnlyHint: boolean }; execute: (input: unknown) => unknown }, options: { signal: AbortSignal }) => unknown;
+    } }).modelContext;
+    if (!context?.registerTool) return;
+    const lifecycle = new AbortController();
+    const read = () => {
+      const state = gameRef.current;
+      return { number, cards: unlinkedCards(state, puzzle), selected: state.selected,
+        linked: state.groups.map(g => ({ cards: puzzle.groups[g.group].cards, status: g.status, guesses: g.guesses })),
+        currentWord: currentWord(state, puzzle) };
+    };
+    const register = (tool: Parameters<typeof context.registerTool>[0]) => {
+      try { void Promise.resolve(context.registerTool(tool, { signal: lifecycle.signal })).catch(() => {}); } catch { /* Optional browser capability. */ }
+    };
+    register({ name: 'read_missing_link_board', description: 'Read the visible puzzle cards, selected cards and submitted guesses without revealing hidden answers.',
+      inputSchema: { type: 'object', properties: {}, additionalProperties: false }, annotations: { readOnlyHint: true }, execute: read });
+    register({ name: 'select_missing_link_cards', description: 'Stage three visible cards for a link attempt. This selects cards but does not submit the link.',
+      inputSchema: { type: 'object', properties: { cards: { type: 'array', items: { type: 'string' }, minItems: 3, maxItems: 3 } }, required: ['cards'], additionalProperties: false },
+      annotations: { readOnlyHint: false }, async execute(input) {
+        const cards = (input as { cards?: unknown } | null)?.cards;
+        const state = gameRef.current;
+        if (!Array.isArray(cards) || cards.length !== 3 || new Set(cards).size !== 3 || state.active !== null ||
+          cards.some(c => typeof c !== 'string' || !unlinkedCards(state, puzzle).includes(c))) throw new Error('Choose three different available cards while the board is open.');
+        dispatchRef.current({ type: 'card/deselectAll' });
+        for (const card of cards as string[]) dispatchRef.current({ type: 'card/toggle', card });
+        await new Promise<void>(resolve => window.requestAnimationFrame(() => resolve()));
+        return read();
+      } });
+    return () => lifecycle.abort();
+  }, [number, puzzle]);
 
   /* ---------------- physical keyboard in the solve panel ---------------- */
 
@@ -310,6 +357,7 @@ export function App({ boot }: { boot: Boot }) {
         onHelp={() => setHelpOpen(true)}
         onToggleContrast={toggleContrast}
       />
+      <RunBar run={run} />
       <main className="spread">
         <Board
           puzzle={puzzle}
@@ -376,6 +424,7 @@ export function App({ boot }: { boot: Boot }) {
         {announcement.text && <span key={announcement.id}>{announcement.text}</span>}
       </div>
       <HelpDialog open={helpOpen} onClose={closeHelp} />
+      <Community boot={boot} tracker={tracker} run={run} finished={finished} status={communityStatus} />
     </div>
   );
 }

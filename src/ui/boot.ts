@@ -7,6 +7,9 @@ import { hasResult, parseStats, recordResult } from '../engine/stats.ts';
 import type { Stats } from '../engine/stats.ts';
 import type { GameContext, GameState } from '../engine/types.ts';
 import { KEYS, storage } from '../storage.ts';
+import { parseRun } from '../engine/run.ts';
+import type { Run } from '../engine/run.ts';
+import type { Profile } from '../community.ts';
 
 export interface Boot {
   number: number;
@@ -18,6 +21,13 @@ export interface Boot {
   stats: Stats;
   seenHelp: boolean;
   highContrast: boolean;
+  run: Run | null;
+  hosted: boolean;
+  ranked: boolean;
+  profile: Profile;
+  revision: number;
+  cloudNotice: string;
+  reset: boolean;
 }
 
 export function boot(search: string, now: Date): Boot {
@@ -27,6 +37,8 @@ export function boot(search: string, now: Date): Boot {
 
   if (resolved.reset) {
     storage.remove(KEYS.game(number));
+    storage.remove(KEYS.run(number));
+    storage.remove(KEYS.updatedAt(number));
     stripResetParam();
   }
 
@@ -49,6 +61,9 @@ export function boot(search: string, now: Date): Boot {
     stats,
     seenHelp: storage.get(KEYS.seenHelp) === '1',
     highContrast: storage.get(KEYS.highContrast) === '1',
+    run: parseRun(storage.getJSON(KEYS.run(number)), ctx.puzzle),
+    hosted: false, ranked: false, profile: { signedIn: false }, revision: 0,
+    cloudNotice: '', reset: resolved.reset,
   };
 }
 
