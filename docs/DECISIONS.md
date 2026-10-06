@@ -81,6 +81,10 @@ This log records judgment calls and every deviation from a SHOULD in `SPEC.md`, 
   Minimum Node is 22.13 (24 recommended). All project npm scripts remain portable.
   Local D1 setup and production schema use generated, schema-only migrations;
   applied migrations are retained and additions append new migrations.
+- Sites archive validation requires the logical binding as `"d1": "DB"`, not
+  an object. The rejected first archive never deployed. The bundled packager on
+  Windows uses Git Bash and process-local `TAR_OPTIONS=--force-local` so tar treats
+  the drive-letter output path as a local file. No plugin files were modified.
 - Production dependency audit reports zero vulnerabilities. Development tooling
   has ten advisories (four moderate, six high), including the inherited singlefile
   glob chain, Drizzle's legacy loader and local Wrangler image tools. No affected
