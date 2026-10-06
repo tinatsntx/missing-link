@@ -70,8 +70,9 @@
   --wheel: clamp(196px, min(30.5dvh, 60vw), 280px);
 }
 
+/* Dark theme: follows the OS unless the host page pins a theme with data-theme. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     color-scheme: dark;
     --paper: #181b24;
     --paper-2: #20242f;
@@ -114,6 +115,49 @@
     --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .95 0 0 0 0 .9 0 0 0 0 .8 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
 }
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --paper: #181b24;
+    --paper-2: #20242f;
+    --tray: #13161d;
+    --card: #2b303d;
+    --card-line: #3d4354;
+    --card-edge: #0d0f14;
+    --ink: #efe6d0;
+    --ink-2: #c9c1ad;
+    --ink-3: #aaa38f;
+    --rule: rgb(239 230 208 / 0.18);
+    --grid-line: #464c5e;
+    --sel-bg: #efe6d0;
+    --sel-fg: #1f2433;
+    --sel-edge: #a99f86;
+    --focus: #8fb4ff;
+    --used-ring: #efe6d0;
+    --trace: #f7e7c0;
+
+    --wood-hi: #e7cd98;
+    --wood: #d4b077;
+    --wood-lo: #c39a5c;
+    --wood-edge: #6d4f26;
+
+    --d1: #e9c845;
+    --d1-edge: #9c7f12;
+    --d2: #93ba52;
+    --d2-edge: #4f7022;
+    --d3: #8db1de;
+    --d3-edge: #43689a;
+    --d4: #b086c9;
+    --d4-edge: #6b4683;
+
+    --fb-correct: #4a8c44;
+    --fb-correct-edge: #2a5426;
+    --fb-absent: #4b5060;
+    --fb-absent-ink: #f1ead9;
+    --fb-absent-edge: #2f3340;
+
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .95 0 0 0 0 .9 0 0 0 0 .8 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
 
 /* High contrast feedback: orange / blue, like Wordle's. Text stays dark ink. */
 :root[data-high-contrast] {
