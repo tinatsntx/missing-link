@@ -1,5 +1,12 @@
 # Missing Link — Build Spec v1
 
+> **Owner-authorized v2 expansion (2026-10-06):** The original gameplay and
+> seven puzzles remain unchanged. The owner now requests a larger validated
+> puzzle bank, elapsed times, a shared leaderboard, optional anonymous play
+> statistics, ongoing improvement of future daily puzzles, GitHub, and ChatGPT
+> Sites publication. `docs/V2.md` is part of this build contract and supersedes
+> the v1 exclusions for these features. All other v1 requirements still apply.
+
 *Find what connects three words. Build the missing fourth.*
 
 A daily word puzzle that combines three games:
