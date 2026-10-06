@@ -326,7 +326,7 @@ export function App({ boot }: { boot: Boot }) {
           }}
           cardsRef={cardsRef}
         />
-        <div className="side">
+        <div className="side" data-content={progress && activeGroup ? 'panel' : finished ? 'results' : 'log'}>
           {progress && activeGroup ? (
             <SolvePanel
               key={progress.group}

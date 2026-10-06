@@ -21,10 +21,9 @@ export interface ResultsProps {
 }
 
 function headline(s: ResultSummary): string {
-  if (s.solvedClean === 4 && s.wrongLinks === 0) return 'Flawless';
-  if (s.solvedClean === 4) return 'Every word, no help';
-  if (s.assisted === 0) return 'All four found';
-  return 'Puzzle complete';
+  if (s.solvedClean === 4 && s.wrongLinks === 0) return 'Flawless chain';
+  if (s.solvedClean === 4) return 'Unbroken chain';
+  return 'Chain complete';
 }
 
 export function Results({
@@ -64,9 +63,9 @@ export function Results({
 
   return (
     <section className="results" aria-labelledby="results-title">
-      <h2 id="results-title" ref={headingRef} tabIndex={-1}>
-        <span className="results-number">Missing Link #{formatPuzzleNumber(number)}</span>
-        <span className="results-headline">{headline(summary)}</span>
+      <h2 id="results-title" className="results-headline" ref={headingRef} tabIndex={-1}>
+        {headline(summary)}
+        <span className="sr-only">, Missing Link #{formatPuzzleNumber(number)}</span>
       </h2>
 
       <dl className="tally-sheet">

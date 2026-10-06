@@ -1,6 +1,7 @@
 import type { RefObject } from 'react';
 import { canLink, mistakes, unlinkedCards } from '../engine/game.ts';
 import type { Action, GameState, GroupProgress, Puzzle } from '../engine/types.ts';
+import { useFitText } from './hooks.ts';
 import { BulbIcon, ShuffleIcon } from './icons.tsx';
 import { mistakesLabel } from './messages.ts';
 
@@ -35,8 +36,8 @@ export function Board({
   const wrong = mistakes(state);
   const shakeClass = shake.id % 2 ? 'shake-a' : 'shake-b';
   const columns = free.length === 12 ? 4 : 3;
-  // One type size for the whole board, set by the longest word still on it.
   const longest = Math.max(4, ...free.map((c) => c.length));
+  useFitText(cardsRef, '.card-word', `${free.join(',')}|${columns}`, 26);
 
   return (
     <section className="board" aria-labelledby="board-title" inert={inert}>

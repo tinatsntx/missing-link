@@ -359,8 +359,13 @@ button {
 }
 
 @media (max-width: 959.98px) {
-  .app[data-view='board'] .side {
+  .app[data-view='board'] .side:not([data-content='log']) {
     display: none;
+  }
+  .app[data-view='board'] .side {
+    margin-top: 28px;
+    padding-top: 16px;
+    border-top: 1.5px dashed var(--rule);
   }
   .app:not([data-view='board']) .board {
     display: none;
@@ -368,6 +373,9 @@ button {
 }
 
 @media (min-width: 960px) {
+  .masthead-inner {
+    padding: 8px 24px 8px 32px;
+  }
   :root {
     --g: clamp(32px, 4.6dvh, 50px);
     --wheel: clamp(200px, 27dvh, 280px);
@@ -550,8 +558,9 @@ button {
   display: block;
   white-space: nowrap;
   overflow: hidden;
-  /* Long words (FOXTROT) shrink to fit the card instead of wrapping. */
-  font-size: min(1.45rem, calc((100cqi - 10px) / (var(--len) * 0.64)));
+  /* Measured per card by useFitText: a shared base size, and long words
+     (FOXTROT) shrink just enough to fit. The formula is the first-paint estimate. */
+  font-size: var(--fit-size, min(1.45rem, calc((100cqi - 12px) / (var(--len) * 0.78))));
   letter-spacing: 0.03em;
   line-height: 1;
 }
@@ -1223,17 +1232,6 @@ button {
   gap: 16px;
 }
 
-.results h2 {
-  display: grid;
-  gap: 2px;
-}
-
-.results-number {
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: var(--ink-2);
-}
-
 .results-headline {
   font-family: var(--font-display);
   font-weight: 800;
@@ -1529,7 +1527,7 @@ button {
 @media (max-height: 700px) and (max-width: 959.98px) {
   :root {
     --g: clamp(28px, min(4.9dvh, 11.6vw), 50px);
-    --wheel: clamp(188px, min(30dvh, 60vw), 280px);
+    --wheel: clamp(192px, min(30dvh, 60vw), 280px);
   }
   .spread {
     padding-top: 8px;
