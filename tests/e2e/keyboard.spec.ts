@@ -118,7 +118,9 @@ test('full keyboard playthrough of puzzle #1', async ({ page }) => {
   // Miss six times → assisted, answer revealed.
   const misses = ['SCRAP', 'REACH', 'CHAPS', 'GRAPE', 'SHAPE', 'PARCH'];
   for (const [i, word] of misses.entries()) await keyboardGuess(page, word, i);
-  await expect(page.locator('.outcome')).toContainText('Out of guesses. The missing word was GRAPH.');
+  await expect(page.locator('.outcome-title')).toHaveText('Out of guesses');
+  await expect(page.locator('.outcome-words')).toContainText('GRAPH');
+  await expect(page.getByTestId('announcer')).toContainText('Out of guesses. The missing word was GRAPH.');
   await expect(page.locator('.slot')).toHaveAttribute('data-state', 'revealed');
   await expect(page.locator('.slot')).toContainText('GRAPH');
   const continueButton = page.getByRole('button', { name: 'See results' });

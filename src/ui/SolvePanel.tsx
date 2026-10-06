@@ -134,7 +134,7 @@ export function SolvePanel({
               ? progress.guesses.length === 1
                 ? 'Solved in 1 guess'
                 : `Solved in ${progress.guesses.length} guesses`
-              : `Out of guesses. The missing word was ${group.answer}.`}
+              : 'Out of guesses'}
           </p>
           <p className="outcome-category">{group.category}</p>
           <p className="outcome-words">

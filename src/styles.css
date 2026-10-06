@@ -400,6 +400,12 @@ button {
   .board[inert] .mistakes {
     opacity: 0.55;
   }
+  .eq-word {
+    font-size: 1.1rem;
+  }
+  .slot-cell {
+    font-size: 1.6rem;
+  }
 }
 
 /* --------------------------------------------------------------------------
@@ -633,12 +639,24 @@ button {
 
 .controls {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 0.95fr);
   gap: 8px;
 }
 
 .controls .btn {
   padding: 0 10px;
+  white-space: nowrap;
+}
+
+@media (max-width: 379.98px) {
+  .controls {
+    gap: 6px;
+  }
+  .controls .btn {
+    padding: 0 6px;
+    gap: 5px;
+    font-size: 0.86rem;
+  }
 }
 
 .board-done {

@@ -48,29 +48,43 @@ test('axe: How to play dialog', async ({ page }) => {
   expect(await axe(page)).toEqual([]);
 });
 
-test('every control is a named button and touch targets are at least 44 px', async ({ page }) => {
+for (const screen of SCREENS) {
+  for (const viewport of [
+    { width: 390, height: 844 },
+    { width: 360, height: 640 },
+  ]) {
+    test(`${screen.name} at ${viewport.width}px: every control is a named button, targets ≥ 44 px`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await skipHelp(page);
+      await seedGame(page, 1, screen.state());
+      await page.goto('/?p=1');
+      await expect(page.locator(screen.ready)).toBeVisible();
+      const problems = await page.evaluate(() => {
+        const out: string[] = [];
+        // Clickable things are buttons (or links), never bare divs.
+        for (const el of document.querySelectorAll('[onclick], [role="button"]')) {
+          out.push(`non-button control: ${el.outerHTML.slice(0, 60)}`);
+        }
+        for (const b of document.querySelectorAll<HTMLButtonElement>('button')) {
+          const r = b.getBoundingClientRect();
+          if (r.width === 0 && r.height === 0) continue; // not rendered in this view
+          const name = (b.getAttribute('aria-label') ?? b.textContent ?? '').trim();
+          if (!name) out.push(`unnamed button: ${b.outerHTML.slice(0, 80)}`);
+          if (r.width < 44 || r.height < 44) out.push(`small target ${Math.round(r.width)}×${Math.round(r.height)}: ${name}`);
+        }
+        return out;
+      });
+      expect(problems).toEqual([]);
+    });
+  }
+}
+
+test('wheel tiles are buttons in a labeled group; there is a polite live region', async ({ page }) => {
   await skipHelp(page);
   await seedGame(page, 1, P1.midSolve());
   await page.goto('/?p=1');
-  await expect(page.locator('section.panel')).toBeVisible();
-  const problems = await page.evaluate(() => {
-    const out: string[] = [];
-    // Clickable things are buttons (or links), never bare divs.
-    for (const el of document.querySelectorAll('[onclick], [role="button"]')) out.push(`non-button control: ${el.outerHTML.slice(0, 60)}`);
-    for (const b of document.querySelectorAll<HTMLButtonElement>('button')) {
-      const r = b.getBoundingClientRect();
-      if (r.width === 0 && r.height === 0) continue; // not rendered in this view
-      const name = (b.getAttribute('aria-label') ?? b.textContent ?? '').trim();
-      if (!name) out.push(`unnamed button: ${b.outerHTML.slice(0, 80)}`);
-      if (r.width < 44 || r.height < 44) out.push(`small target ${Math.round(r.width)}×${Math.round(r.height)}: ${name}`);
-    }
-    return out;
-  });
-  expect(problems).toEqual([]);
-
-  // Wheel tiles are buttons in a labelled group; cards use aria-pressed.
   await expect(page.getByRole('group', { name: 'Letter wheel' }).getByRole('button')).toHaveCount(8);
-  await expect(page.locator('[aria-live="polite"]').first()).toBeAttached();
+  await expect(page.getByTestId('announcer')).toHaveAttribute('aria-live', 'polite');
 });
 
 test('board cards use aria-pressed and the board is inert while solving', async ({ page }) => {

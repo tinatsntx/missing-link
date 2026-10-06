@@ -64,7 +64,6 @@ export function Board({
           role="group"
           aria-label="Words"
           style={{ ['--cols' as string]: columns, ['--len' as string]: longest }}
-          tabIndex={-1}
         >
           {free.map((card) => {
             const selected = state.selected.includes(card);
