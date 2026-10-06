@@ -102,3 +102,29 @@ test('the wheel shuffle only changes the display order', async ({ page }) => {
   expect([...after].sort()).toEqual([...before].sort());
   await expect(gridRow(page, 0)).toHaveAttribute('aria-label', 'Current word: S H');
 });
+
+test('a touch swipe works too (touch pointer events via CDP)', async ({ page }) => {
+  const cdp = await page.context().newCDPSession(page);
+  const pts = [];
+  for (const l of ['S', 'H', 'A', 'R', 'K']) pts.push(await center(page, l));
+  const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', p?: { x: number; y: number }) =>
+    cdp.send('Input.dispatchTouchEvent', {
+      type,
+      touchPoints: p ? [{ x: p.x, y: p.y, id: 1, radiusX: 4, radiusY: 4, force: 1 }] : [],
+    });
+  await touch('touchStart', pts[0]);
+  for (let i = 1; i < pts.length; i++) {
+    // Interpolate like a finger would.
+    for (let k = 1; k <= 6; k++) {
+      await touch('touchMove', {
+        x: pts[i - 1].x + ((pts[i].x - pts[i - 1].x) * k) / 6,
+        y: pts[i - 1].y + ((pts[i].y - pts[i - 1].y) * k) / 6,
+      });
+    }
+  }
+  await expect(gridRow(page, 0)).toHaveAttribute('aria-label', 'Current word: S H A R K');
+  await touch('touchEnd');
+  await expect(page.locator('.outcome')).toContainText('Solved in 1 guess');
+  // The page itself did not scroll during the drag.
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+});

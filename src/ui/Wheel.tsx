@@ -62,10 +62,13 @@ export function Wheel(props: WheelProps) {
   });
 
   const onTilePointerDown = (e: PointerEvent<HTMLButtonElement>, tile: number) => {
-    if (disabled || !boxRef.current) return;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
-    // Keep focus where it is (so physical Enter still submits) and stop text selection.
+    // Always keep focus where it is (so physical Enter still submits) and stop
+    // text selection, even for presses that start no gesture.
     e.preventDefault();
+    lastPointerUp.current = e.timeStamp; // the click that follows is ours, not a keyboard press
+    if (disabled || !boxRef.current) return;
+    if (gesture.current) return; // a second finger never hijacks the swipe in progress
     const at = input.indexOf(tile);
     const isLast = at !== -1 && at === input.length - 1;
     if (at !== -1 && !isLast) return; // an earlier letter: not a valid start
@@ -125,9 +128,9 @@ export function Wheel(props: WheelProps) {
   };
 
   const onTileClick = (e: MouseEvent<HTMLButtonElement>, tile: number) => {
-    // detail === 0: keyboard activation. Otherwise a click right after a
-    // pointer gesture was already handled by the pointer code.
-    if (e.detail !== 0 && e.timeStamp - lastPointerUp.current < 700) return;
+    // detail === 0: keyboard activation. Otherwise a click within a moment of
+    // a pointer press or release was already handled by the pointer code.
+    if (e.detail !== 0 && e.timeStamp - lastPointerUp.current < 1500) return;
     if (!disabled) props.onPress(tile);
   };
 
