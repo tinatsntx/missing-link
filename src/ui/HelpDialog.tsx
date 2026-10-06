@@ -78,7 +78,7 @@ export function HelpDialog({ open, onClose }: { open: boolean; onClose: () => vo
             </span>
           </li>
         </ol>
-        <p className="help-foot">A new puzzle arrives at midnight. No timer, no game over.</p>
+        <p className="help-foot">A new puzzle arrives at midnight. No time limit, no game over.</p>
         <button type="button" className="btn btn-primary help-play" onClick={onClose} ref={playRef}>
           Play
         </button>

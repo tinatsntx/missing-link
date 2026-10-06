@@ -45,7 +45,8 @@ This log records judgment calls and every deviation from a SHOULD in `SPEC.md`, 
   cloud progress, personal best and recent history, plus a leaderboard member
   badge. Platform SIWC owns sign-in and sign-out. The Worker trusts verified
   dispatch headers and does not store users' email addresses. Local tests emulate
-  those headers; they do not demonstrate a real hosted SIWC login.
+  those headers. Hosted SIWC reached the owner's account picker and passkey
+  challenge; the owner must complete that challenge for an authenticated round trip.
 - Gameplay stays in the DOM-free engine. Browser adapters handle persistence,
   networking, wall-clock reads and consent. D1 stores shared records; original
   safe local storage still supports file:// play and blocked-storage contexts.
@@ -64,9 +65,9 @@ This log records judgment calls and every deviation from a SHOULD in `SPEC.md`, 
   high-contrast, reduced-motion, keyboard, touch and blocked-storage checks apply.
 - Added two optional WebMCP tools: read the visible board and stage three cards.
   Neither submits a guess or exposes hidden answers. An emulated browser registry
-  exercises registration, visible state and invalid-input behavior. A genuine
-  supporting WebMCP browser context has not been verified; this optional feature
-  does not block publication.
+  exercises registration, visible state and invalid-input behavior. After version
+  1 deployed, the real in-app browser discovered both tools and successfully called
+  the visible-board read tool. Live card staging was not exercised.
 - End-to-end tests use an isolated port and refuse an unrelated existing server.
   The first attempt picked up another game on 4173; those failures were discarded
   and the correct Missing Link suite was rerun. Windows clean install required
@@ -77,6 +78,9 @@ This log records judgment calls and every deviation from a SHOULD in `SPEC.md`, 
   for hosted startup before inspecting responsive controls.
   Cross-device tests assert restored guesses and member state, since an automatic
   save may replace the temporary startup notice before it can be observed.
+  GitHub's slower Windows runner exposed the same async startup race in the
+  board-order test: it now waits for all twelve cards before reading their order.
+  The hosted help copy says "No time limit" to accurately describe elapsed timing.
 - Node's built-in SQLite enables real database API tests without a native addon.
   Minimum Node is 22.13 (24 recommended). All project npm scripts remain portable.
   Local D1 setup and production schema use generated, schema-only migrations;

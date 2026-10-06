@@ -60,7 +60,10 @@ test('reloading mid-solve restores the exact state', async ({ page }) => {
 test('the board order survives a reload, and shuffling is saved', async ({ page }) => {
   await skipHelp(page);
   await page.goto('/?p=2');
-  const order = () => page.locator('.card').evaluateAll((els) => els.map((e) => e.getAttribute('data-card')));
+  const order = async () => {
+    await expect(page.locator('.card')).toHaveCount(12);
+    return page.locator('.card').evaluateAll((els) => els.map((e) => e.getAttribute('data-card')));
+  };
   const first = await order();
   await page.reload();
   expect(await order()).toEqual(first);
