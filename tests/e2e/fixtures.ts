@@ -121,6 +121,7 @@ export async function rowStates(page: Page, row: number): Promise<string[]> {
 
 /** Type a guess on the physical keyboard, submit it, and wait for the row to finish flipping. */
 export async function keyboardGuess(page: Page, word: string, row: number): Promise<void> {
+  await expect(gridRow(page, row)).toHaveAttribute('data-current', '');
   await page.keyboard.type(word);
   await expect(gridRow(page, row)).toHaveAttribute('aria-label', `Current word: ${[...word].join(' ')}`);
   await page.keyboard.press('Enter');
@@ -132,6 +133,7 @@ export async function keyboardGuess(page: Page, word: string, row: number): Prom
 export async function linkByClick(page: Page, words: readonly string[]): Promise<void> {
   for (const w of words) await card(page, w).click();
   await page.getByTestId('link-button').click();
+  await expect(page.getByTestId('toast')).not.toHaveText('Checking your move…');
 }
 
 export async function fontsReady(page: Page): Promise<void> {

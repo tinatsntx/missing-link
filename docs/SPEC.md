@@ -1,5 +1,14 @@
 # Missing Link — Build Spec v1
 
+> **Owner-authorized answer-protection fix (2026-10-08):** Hosted solutions must
+> remain on the existing server. The local offline artifact remains available
+> separately; it must not be published with the hosted game. Hosted checks now
+> require connectivity and future previews are gated by the latest local date
+> anywhere on Earth. Preserve original puzzle content, saved progress, timing
+> semantics and ranking rules. See `docs/ANSWER-SECURITY.md` and the dated
+> decision record for the security boundary and publication requirements.
+
+
 > **Owner-authorized v2 expansion (2026-10-06):** The original gameplay and
 > seven puzzles remain unchanged. The owner now requests a larger validated
 > puzzle bank, elapsed times, a shared leaderboard, optional anonymous play

@@ -12,6 +12,7 @@ export const sessions = sqliteTable('sessions', {
   finishedAt: integer('finished_at'), elapsedMs: integer('elapsed_ms'),
   division: text('division'), guesses: integer('guesses'), wrongLinks: integer('wrong_links'),
   hints: integer('hints'), assists: integer('assists'), ownerId: text('owner_id'),
+  playState: text('play_state'), playRevision: integer('play_revision').notNull().default(0), lastMove: text('last_move'),
 }, table => [index('idx_sessions_daily_rank').on(table.number, table.division, table.elapsedMs),
   index('idx_sessions_owner').on(table.ownerId, table.finishedAt)]);
 

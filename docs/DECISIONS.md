@@ -160,3 +160,59 @@ Puzzle content was not changed. `npm run validate` passes with 0 errors and 0 wa
 - The core design is Codex's "Missing Link" concept. One change came out of review: every wheel spells **2–3 plausible answers**, so the Wordle-style colors decide between them instead of being decoration.
 - Seven puzzles ship in `data/puzzles.json` with `epoch` 2026-10-06. Their wheels were searched against `data/words5.txt` (12,653 words from `an-array-of-english-words`). Commonness was checked with `wordfreq`.
 - Answers and rivals are always valid guesses, even when they are missing from the word list (APRIL, for example).
+## 2026-10-08: Close hosted answer exposure (pending publication)
+
+- Confirmed two leaks: the single-file hosted HTML embedded the whole private bank,
+  and unauthenticated GET /api/puzzle serialized full answer-bearing puzzles,
+  including future previews. Repository visibility was already private.
+- The hosted browser entry imports no bank or dictionary. Vite rejects private
+  data imports in that build. `dist/index.html` is the protected client;
+  `artifacts/offline/index.html` is the original self-contained local game.
+  Offline artifacts must never enter the Sites archive. The Worker serves only
+  the protected HTML and its explicit API routes; raw source/server paths are 404.
+- Hosted play requires a connection to check links, guesses, hints and panel
+  transitions. Typing, selecting, wheel input and shuffling stay responsive locally.
+  A failed request retains the move and saved game; retries reuse a move identity.
+  Startup errors offer Retry and leave local saves intact. This intentionally
+  supersedes the old hosted offline fallback, which exposed every solution.
+- Server views reveal no unlinked group membership, category, answer, explanation,
+  rivals or author notes. A linked group receives its wheel; hints reveal its
+  category; completed groups reveal their answer/explanation. Guess feedback comes
+  from the same pure engine. Six distinct legal misses still reveal an assist.
+- New ranked sessions store their accepted game in existing D1 session records.
+  Conditional revisions reject concurrent/stale writes, and the last move makes
+  retries idempotent. Finish and cloud-save checks use that game, so a fabricated
+  transcript or edited hinted/assisted flag cannot promote a new ranked run.
+  Completion time freezes on the server's first accepted completion, including
+  when the final response is lost. Ranking rules and minimum/maximum timing
+  windows remain unchanged.
+- Additive generated migration 0002 adds nullable play_state/last_move and a
+  default-zero play_revision. It preserves all prior sessions, scores, profiles,
+  frozen daily assignments and progress. Pre-upgrade sessions keep their old
+  replay-verification path until a checked move upgrades them. Already finished
+  times remain idempotent; no leaderboard entries are removed.
+- Existing local/cloud game, run, statistics and preference keys are retained.
+  The server validates legacy guesses before returning a view. Cached answers
+  for the resumed day are removed only after a successful restore. A started
+  baseline/offline puzzle can resume against that same baseline if a later frozen
+  daily assignment differs. A stale ranked save resumes server-held progress.
+- The server releases a day when it exists anywhere on Earth (UTC+14), independent
+  of host timezone. Players still select their daily puzzle by local date.
+  More distant hosted previews now return 404 before assignment/storage. Offline
+  local-file testing retains ?p=N previews.
+- Server-held run state contains submitted guesses solely to enforce gameplay.
+  Opt-in improvement tables still receive bounded counts only; no typed guesses
+  are added to telemetry. No new credentials, services or paid infrastructure.
+- This closes delivery leaks, not all cheating. The previous bank has already
+  been published and saved copies cannot be revoked. Repeated legacy groups and
+  automated legitimate play remain possible. Future secrecy requires separately
+  reviewed, previously unpublished groups stored only on the server, assigned
+  only to unserved future days. Do not rewrite original data, frozen assignments,
+  historical scores or Git history for that follow-on.
+- Browser/API acceptance uses isolated local storage and D1. Online tests anchor
+  a moving clock to day one in a local wrapper only, avoiding date-dependent
+  practice/ranked failures. No production requests write scores or progress.
+- Screenshot materialization returned HTTP 403 on its initial call and one
+  refreshed retry; no local pixels were available here. The parent independently
+  inspected it as a chat reporting answer-bank exposure; source tests independently
+  reproduced the leak. No claim of a screenshot showing in-game spoilers is made.

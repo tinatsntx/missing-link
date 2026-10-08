@@ -2,7 +2,7 @@ import { DatabaseSync } from 'node:sqlite';
 import type { SQLInputValue } from 'node:sqlite';
 import { readFileSync, readdirSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { newGame } from '../src/engine/game.ts';
+import { newGame, transition } from '../src/engine/game.ts';
 import { playMetrics, puzzleFingerprint, replayRun, startRun } from '../src/engine/run.ts';
 import type { ReplayStep } from '../src/engine/run.ts';
 import type { Puzzle } from '../src/engine/types.ts';
@@ -55,10 +55,13 @@ function proof(puzzle: Puzzle, hint = false): ReplayStep[] {
     { kind: 'guess', word: g.answer }, ...(i < 3 ? [{ kind: 'close' as const }] : []),
   ]);
 }
-async function started(owner?: string) {
+async function started(owner?: string, legacy = true) {
   const response = await call('/api/session', { number: 1, fingerprint: puzzleFingerprint(bank.puzzles[0]) }, owner);
   expect(response.status).toBe(200);
-  return await response.json() as { token: string; startedAt: number };
+  const result = await response.json() as { token: string; startedAt: number };
+  // Existing tests exercise pre-upgrade sessions and their compatibility path.
+  if (legacy) db.prepare('UPDATE sessions SET play_state = NULL WHERE token = ?').run(result.token);
+  return result;
 }
 
 describe('shared daily puzzle and leaderboard', () => {
@@ -80,9 +83,11 @@ describe('shared daily puzzle and leaderboard', () => {
   });
   it('freezes one assignment, retains the original seven, and does not freeze future previews', async () => {
     const first = await (await call('/api/puzzle?n=1')).json();
-    expect(first.puzzle).toEqual(bank.puzzles[0]);
+    expect(first.state.order).toEqual(newGame(bank.puzzles[0], 1).order);
+    expect(JSON.parse(String(db.prepare('SELECT puzzle FROM daily_puzzles WHERE number = 1').get()?.puzzle))).toEqual(bank.puzzles[0]);
     expect(await (await call('/api/puzzle?n=1')).json()).toEqual(first);
-    await call('/api/puzzle?n=999999');
+    expect((await call('/api/puzzle?n=999999')).status).toBe(404);
+    expect((await call('/api/play', { number: 999999 })).status).toBe(404);
     expect(db.prepare('SELECT COUNT(*) AS n FROM daily_puzzles').get()?.n).toBe(1);
     expect((await call('/api/puzzle?n=no')).status).toBe(400);
     expect((await call('/api/puzzle?n=0')).status).toBe(400);
@@ -165,5 +170,127 @@ describe('account perks and opt-in observations', () => {
     await call('/api/telemetry', { token: session.token, consent: false });
     expect(db.prepare('SELECT COUNT(*) AS n FROM group_observations').get()?.n).toBe(0);
     expect(db.prepare('SELECT COUNT(*) AS n FROM play_statistics').get()?.n).toBe(0);
+  });
+});
+
+describe('hosted answer boundary', () => {
+  it('does not send answers, rivals, categories, explanations, or hidden trios on puzzle load', async () => {
+    const response = await call('/api/puzzle?n=1');
+    const payload = await response.json();
+    const text = JSON.stringify(payload);
+    for (const g of bank.puzzles[0].groups) {
+      expect(text).not.toContain(g.answer);
+      expect(text).not.toContain(g.category);
+      expect(text).not.toContain(g.explain);
+      for (const rival of g.rivals) expect(text).not.toContain(rival);
+    }
+    expect(payload.state.order).toHaveLength(12);
+    expect(payload.puzzle.groups.every((g: { cards: string[] }) => g.cards.length === 0)).toBe(true);
+  });
+});
+
+async function protectedSteps(token: string, steps: ReplayStep[], owner?: string) {
+  const ctx = { puzzle: bank.puzzles[0], validWords };
+  let state = newGame(ctx.puzzle, 1);
+  for (const [i, step] of steps.entries()) {
+    let action: import('../src/engine/types.ts').Action;
+    if (step.kind === 'link') {
+      state = transition(ctx, state, { type: 'card/deselectAll' }).state;
+      for (const card of step.cards) state = transition(ctx, state, { type: 'card/toggle', card }).state;
+      action = { type: 'link' };
+    } else if (step.kind === 'guess') {
+      for (const letter of step.word) state = transition(ctx, state, { type: 'input/type', letter }).state;
+      action = { type: 'guess/submit' };
+    } else action = { type: step.kind === 'hint' ? 'hint' : 'panel/close' };
+    const response = await call('/api/play', { number: 1, fingerprint: puzzleFingerprint(ctx.puzzle), token, moveId: `step-${i}`, game: state, action }, owner);
+    expect(response.status).toBe(200);
+    state = (await response.json()).state;
+  }
+  return state;
+}
+
+describe('protected hosted moves and ranked sessions', () => {
+  it('reveals only earned clues/feedback, keeps hints, and reveals on a solve', async () => {
+    const session = await started(undefined, false);
+    const ctx = { puzzle: bank.puzzles[0], validWords };
+    let state = await protectedSteps(session.token, [{ kind: 'link', cards: ctx.puzzle.groups[0].cards }, { kind: 'guess', word: 'SKATE' }, { kind: 'hint' }]);
+    let view = await (await call('/api/play', { number: 1, fingerprint: sessionFingerprint(), token: session.token, game: state })).json();
+    expect(view.puzzle.groups[0]).toMatchObject({ answer: '', category: 'Fish', explain: '', rivals: [] });
+    expect(view.rows[0][0].score).toEqual(['correct','present','correct','absent','absent']);
+    expect(view.state.groups[0].hinted).toBe(true);
+    expect(view.puzzle.groups.slice(1).every((g: { cards: string[]; answer: string }) => !g.cards.length && !g.answer)).toBe(true);
+    for (const letter of 'SHARK') state = transition(ctx, state, { type: 'input/type', letter }).state;
+    const payload = { number: 1, fingerprint: sessionFingerprint(), token: session.token, moveId: 'solve', game: state, action: { type: 'guess/submit' } };
+    view = await (await call('/api/play', payload)).json();
+    expect(view.puzzle.groups[0].answer).toBe('SHARK');
+    expect(view.events.some((e: { type: string }) => e.type === 'solved')).toBe(true);
+    expect(await (await call('/api/play', payload)).json()).toEqual(view);
+    expect(db.prepare('SELECT play_revision FROM sessions WHERE token = ?').get(session.token)?.play_revision).toBe(4);
+    const stale = await call('/api/play', { ...payload, moveId: 'different' });
+    expect(stale.status).toBe(409);
+    // A reload after a lost response hydrates the authoritative result.
+    const resumed = await (await call('/api/play', { ...payload, action: undefined })).json();
+    expect(resumed.state.groups[0].status).toBe('solved');
+  });
+  it('rejects invented completion, illegal reveals, erased hints and cross-session/puzzle claims', async () => {
+    const session = await started('alice', false);
+    const fake = replayRun({ puzzle: bank.puzzles[0], validWords }, 1, proof(bank.puzzles[0]))!;
+    expect((await call('/api/finish', { token: session.token, steps: proof(bank.puzzles[0]) }, 'alice')).status).toBe(400);
+    expect((await call('/api/progress', { number: 1, game: fake, run: { ...startRun(bank.puzzles[0], Date.now()), token: session.token }, revision: 0 }, 'alice')).status).toBe(409);
+    expect((await call('/api/play', { number: 1, fingerprint: sessionFingerprint(), token: session.token, game: fake, action: { type: 'panel/close' }, moveId: 'fake' }, 'alice')).status).toBe(409);
+    const state = await protectedSteps(session.token, [{ kind: 'link', cards: bank.puzzles[0].groups[0].cards }, { kind: 'hint' }], 'alice');
+    state.groups[0].hinted = false;
+    expect((await call('/api/play', { number: 1, fingerprint: sessionFingerprint(), token: session.token, game: state, action: { type: 'hint' }, moveId: 'erase' }, 'alice')).status).toBe(409);
+    expect((await call('/api/play', { number: 1, fingerprint: sessionFingerprint(), token: session.token, game: state }, 'bob')).status).toBe(401);
+    expect((await call('/api/play', { number: 2, fingerprint: puzzleFingerprint(bank.puzzles[1]), token: session.token, game: null }, 'alice')).status).toBe(409);
+    const forged = { ...newGame(bank.puzzles[0], 1), groups: [{ group: 0, guesses: Array(6).fill('XXXXX'), status: 'assisted', hinted: false, auto: false }], active: 0 };
+    expect((await call('/api/play', { number: 1, fingerprint: sessionFingerprint(), game: forged })).status).toBe(400);
+  });
+  it('accepts verified completion, freezes time, and retains the helped ranking division', async () => {
+    const session = await started(undefined, false);
+    vi.setSystemTime(Date.now() + 10000);
+    await protectedSteps(session.token, proof(bank.puzzles[0], true));
+    vi.setSystemTime(Date.now() + 5000); // The final response could have been lost.
+    const result = await (await call('/api/finish', { token: session.token, steps: [] })).json();
+    expect(result).toMatchObject({ verified: true, elapsedMs: 10000 });
+    vi.setSystemTime(Date.now() + 5000);
+    expect(await (await call('/api/finish', { token: session.token, steps: [] })).json()).toEqual(result);
+    await call('/api/leaderboard', { token: session.token, nickname: 'Protected Player' });
+    expect((await (await call('/api/leaderboard?n=1&division=unassisted')).json()).rows).toHaveLength(0);
+    expect((await (await call('/api/leaderboard?n=1&division=helped')).json()).rows).toHaveLength(1);
+  });
+  it('releases an answer after six legal misses and prevents duplicate guesses consuming a row', async () => {
+    const session = await started(undefined, false);
+    const state = await protectedSteps(session.token, [{ kind: 'link', cards: bank.puzzles[0].groups[0].cards },
+      ...['SKATE','STAKE','STEAK','STARE','TEARS','RATES'].map(word => ({ kind: 'guess' as const, word }))]);
+    const view = await (await call('/api/play', { number: 1, fingerprint: sessionFingerprint(), token: session.token, game: state })).json();
+    expect(view.state.groups[0].status).toBe('assisted');
+    expect(view.puzzle.groups[0].answer).toBe('SHARK');
+    expect(view.puzzle.groups[1].answer).toBe('');
+  });
+  it('keeps future previews closed across the UTC release-window boundary', async () => {
+    vi.setSystemTime(new Date('2026-10-07T09:59:59Z'));
+    expect((await call('/api/puzzle?n=3')).status).toBe(404);
+    vi.setSystemTime(new Date('2026-10-07T10:00:00Z'));
+    expect((await call('/api/puzzle?n=3')).status).toBe(200);
+    expect((await call('/api/puzzle?n=4')).status).toBe(404);
+  });
+});
+function sessionFingerprint() { return puzzleFingerprint(bank.puzzles[0]); }
+
+
+describe('ranked move concurrency', () => {
+  it('accepts only one concurrent move from a revision and permits an idempotent retry', async () => {
+    const session = await started(undefined, false);
+    const ctx = { puzzle: bank.puzzles[0], validWords };
+    let game = newGame(ctx.puzzle, 1);
+    for (const card of ctx.puzzle.groups[0].cards) game = transition(ctx, game, { type: 'card/toggle', card }).state;
+    const first = { number: 1, fingerprint: sessionFingerprint(), token: session.token, moveId: 'concurrent-one', game, action: { type: 'link' } };
+    const second = { ...first, moveId: 'concurrent-two' };
+    const responses = await Promise.all([call('/api/play', first), call('/api/play', second)]);
+    expect(responses.map(r => r.status).sort()).toEqual([200, 409]);
+    const accepted = responses[0].status === 200 ? first : second;
+    expect((await call('/api/play', accepted)).status).toBe(200);
+    expect(db.prepare('SELECT play_revision FROM sessions WHERE token = ?').get(session.token)?.play_revision).toBe(1);
   });
 });

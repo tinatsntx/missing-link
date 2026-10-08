@@ -50,10 +50,10 @@ export function formatElapsed(ms: number | null): string {
   return h ? `${h}:${String(m).padStart(2, '0')}:${s}` : `${m}:${s}`;
 }
 
-export function parseRun(value: unknown, puzzle: Puzzle): Run | null {
+export function parseRun(value: unknown, puzzle: Puzzle, fingerprint = puzzleFingerprint(puzzle)): Run | null {
   if (!value || typeof value !== 'object') return null;
   const r = value as Run;
-  if (r.fingerprint !== puzzleFingerprint(puzzle) || !Number.isFinite(r.startedAt) || r.startedAt < 0) return null;
+  if (r.fingerprint !== fingerprint || !Number.isFinite(r.startedAt) || r.startedAt < 0) return null;
   if (r.finishedAt !== null && (!Number.isFinite(r.finishedAt) || r.finishedAt < r.startedAt)) return null;
   if (!Array.isArray(r.steps) || r.steps.length > 1000) return null;
   if (r.token !== null && (typeof r.token !== 'string' || !/^[a-f0-9]{64}$/.test(r.token))) return null;

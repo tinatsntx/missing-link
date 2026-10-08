@@ -4,12 +4,12 @@ import { expect, keyboardGuess, linkByClick, panel, test, wheelTile } from './fi
 
 /* The single-file build must work when opened straight from disk (SPEC §4.1, §7.3). */
 
-const DIST = fileURLToPath(new URL('../../dist/index.html', import.meta.url));
+const DIST = fileURLToPath(new URL('../../artifacts/offline/index.html', import.meta.url));
 const FILE_URL = pathToFileURL(DIST).href;
 
 test.use({ viewport: { width: 390, height: 844 } });
 
-test('dist/index.html is one self-contained file under 400 KB', async ({ page }) => {
+test('artifacts/offline/index.html is one self-contained file under 400 KB', async ({ page }) => {
   expect(statSync(DIST).size).toBeLessThan(400 * 1024);
   const external: string[] = [];
   page.on('request', (req) => {

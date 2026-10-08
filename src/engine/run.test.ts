@@ -18,6 +18,10 @@ export function transcript(hinted = false): ReplayStep[] {
 }
 
 describe('timing and replay', () => {
+  it('restores hosted run identity without needing the hidden answer-bearing puzzle', () => {
+    const run = startRun(puzzle, 1000);
+    expect(parseRun(run, { id: puzzle.id, groups: [] }, run.fingerprint)).toEqual(run);
+  });
   it('persists wall time, clamps clock rollback, freezes completion and formats hours', () => {
     const run = startRun(puzzle, 1000);
     expect(elapsedMs(null, 5000)).toBeNull(); expect(elapsedMs(run, 5000)).toBe(4000);

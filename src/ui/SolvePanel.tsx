@@ -1,6 +1,6 @@
 import type { RefObject } from 'react';
 import { guessRows } from '../engine/game.ts';
-import type { Action, Group, GroupProgress } from '../engine/types.ts';
+import type { Action, Group, GroupProgress, GuessRow } from '../engine/types.ts';
 import { MAX_GUESSES, WORD_LENGTH } from '../engine/types.ts';
 import { letterStates, spell } from '../engine/wheel.ts';
 import { GuessGrid } from './GuessGrid.tsx';
@@ -22,6 +22,7 @@ export interface PanelUi {
 export interface SolvePanelProps {
   group: Group;
   progress: GroupProgress;
+  scoredRows?: GuessRow[];
   input: readonly number[];
   wheelOrder: readonly number[];
   ui: PanelUi;
@@ -37,6 +38,7 @@ export interface SolvePanelProps {
 export function SolvePanel({
   group,
   progress,
+  scoredRows,
   input,
   wheelOrder,
   ui,
@@ -53,7 +55,7 @@ export function SolvePanel({
   const solved = finished && progress.status === 'solved';
   const assisted = finished && progress.status === 'assisted';
 
-  const rows = guessRows(progress, group);
+  const rows = scoredRows ?? guessRows(progress, group);
   // The wheel's colors update once a row has finished flipping, like Wordle's keyboard.
   const shownRows = ui.revealRow === null ? rows : rows.slice(0, ui.revealRow);
   const states = letterStates(shownRows);

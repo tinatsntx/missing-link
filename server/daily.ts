@@ -7,7 +7,11 @@ import { bank } from './data.ts';
 import { query } from './database.ts';
 import type { Database } from './database.ts';
 
-export function latestNumber(now = new Date()): number { return puzzleNumberForDate(now, bank.epoch) + 1; }
+/** Latest local day anywhere on Earth (UTC+14); independent of the Worker host zone. */
+export function latestNumber(now = new Date()): number {
+  const edge = new Date(now.getTime() + 14 * 60 * 60 * 1000);
+  return puzzleNumberForDate(new Date(edge.getUTCFullYear(), edge.getUTCMonth(), edge.getUTCDate()), bank.epoch);
+}
 
 export async function dailyPuzzle(db: Database, number: number, now = Date.now()): Promise<{ puzzle: Puzzle; strategy: string; ranked: boolean }> {
   const fallback = bank.puzzles[contentIndexForNumber(number, bank.puzzles.length)];

@@ -4,15 +4,26 @@ import react from '@vitejs/plugin-react';
 import { viteSingleFile } from 'vite-plugin-singlefile';
 import { readFileSync } from 'node:fs';
 
-// The production build is one self-contained dist/index.html (JS, CSS and
-// puzzle data inlined) so it can be opened straight from disk via file://.
-export default defineConfig({
+// Publish only the protected hosted build. The original offline single file
+// is a separate local artifact and must never be placed in the hosted archive.
+export default defineConfig(({ mode }) => ({
+  define: { PUZZLE_EPOCH: JSON.stringify(JSON.parse(readFileSync('data/puzzles.json', 'utf8')).epoch) },
+  // Fail the build if any hosted browser module ever pulls in private data.
+
   // Relative base so nothing ever resolves against the filesystem root.
   base: './',
-  plugins: [{ name: 'pack-dictionary', enforce: 'pre', load(id) {
+  plugins: [{ name: 'hosted-boundary', enforce: 'pre',
+    transformIndexHtml: { order: 'pre', handler(html) { return mode === 'hosted' ? html.replace('/src/main.tsx', '/src/main.hosted.tsx') : html; } },
+    load(id) {
+      if (mode === 'hosted' && /[\\/]data[\\/](?:puzzles\\.json|extended-bank\\.json|group-seeds\\.json|words5\\.txt)/.test(id)) {
+        throw new Error('Private puzzle data imported into hosted browser bundle');
+      }
+    },
+  }, { name: 'pack-dictionary', enforce: 'pre', load(id) {
     if (id.endsWith('/words5.txt?raw')) return `export default ${JSON.stringify(readFileSync(id.slice(0, -4), 'utf8').replace(/\s/g, ''))}`;
   } }, react(), viteSingleFile({ removeViteModuleLoader: true })],
   build: {
+    outDir: mode === 'hosted' ? 'dist' : 'artifacts/offline',
     target: 'es2022',
     reportCompressedSize: false,
   },
@@ -35,4 +46,4 @@ export default defineConfig({
       thresholds: { statements: 100, branches: 100, functions: 100, lines: 100 },
     },
   },
-});
+}));

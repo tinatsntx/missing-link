@@ -1,7 +1,9 @@
-import { isComplete, restoreGame, summarize } from '../src/engine/game.ts';
+import { isComplete, newGame, restoreGame, summarize, transition } from '../src/engine/game.ts';
 import { parseRun, puzzleFingerprint, rankDivision, replayRun } from '../src/engine/run.ts';
 import type { GameState } from '../src/engine/types.ts';
-import { validWords } from './data.ts';
+import { bank, validWords } from './data.ts';
+import { contentIndexForNumber } from '../src/engine/daily.ts';
+import { playCore, playView, restorePlay } from './play.ts';
 import { dailyPuzzle, latestNumber } from './daily.ts';
 import { query } from './database.ts';
 import type { Env } from './database.ts';
@@ -11,6 +13,7 @@ declare const GAME_HTML: string;
 interface Session {
   token: string; number: number; fingerprint: string; started_at: number;
   finished_at: number | null; elapsed_ms: number | null; owner_id: string | null;
+  play_state: string | null; play_revision: number; last_move: string | null;
 }
 class HttpError extends Error { constructor(public status: number, message: string) { super(message); } }
 const fail = (status: number, text: string): never => { throw new HttpError(status, text); };
@@ -47,6 +50,17 @@ async function sessionFor(req: Request, env: Env, token: unknown): Promise<Sessi
   return session;
 }
 
+async function recordCompletion(env: Env, session: Session, state: GameState): Promise<boolean> {
+  if (session.finished_at !== null) return true;
+  const finishedAt = Date.now(), elapsed = finishedAt - session.started_at;
+  if (elapsed < 1000 || elapsed > 172800000) return false;
+  const summary = summarize(state);
+  await query(env.DB, `UPDATE sessions SET finished_at = ?, elapsed_ms = ?, division = ?, guesses = ?,
+    wrong_links = ?, hints = ?, assists = ? WHERE token = ? AND finished_at IS NULL`, finishedAt, elapsed,
+    rankDivision(state), summary.totalGuesses, summary.wrongLinks, summary.hintsUsed, summary.assisted, session.token).run();
+  return true;
+}
+
 async function requestHandler(req: Request, env: Env): Promise<Response> {
   const url = new URL(req.url);
   const method = req.method;
@@ -61,8 +75,55 @@ async function requestHandler(req: Request, env: Env): Promise<Response> {
   }
   if (url.pathname === '/api/puzzle' && method === 'GET') {
     const number = numberParam(url.searchParams.get('n'));
+    if (number > latestNumber()) return fail(404, 'This puzzle is not available yet.');
     const result = await dailyPuzzle(env.DB, number);
-    return json({ number, ...result, fingerprint: puzzleFingerprint(result.puzzle) });
+    const ctx = { puzzle: result.puzzle, validWords };
+    return json({ number, strategy: result.strategy, ranked: result.ranked, ...playView(ctx, newGame(ctx.puzzle, number)) });
+  }
+  if (url.pathname === '/api/play' && method === 'POST') {
+    const input = await body(req), number = numberParam(input.number);
+    if (number > latestNumber()) return fail(404, 'This puzzle is not available yet.');
+    let { puzzle } = await dailyPuzzle(env.DB, number);
+    if (input.fingerprint !== puzzleFingerprint(puzzle)) {
+      // Preserve a started offline fallback when the frozen online assignment differs.
+      const fallback = bank.puzzles[contentIndexForNumber(number, bank.puzzles.length)];
+      if (input.fingerprint !== puzzleFingerprint(fallback)) return fail(409, 'Saved puzzle does not match. Your progress has been kept.');
+      puzzle = fallback;
+    }
+    const ctx = { puzzle, validWords };
+    let state = restorePlay(input.game, ctx, number);
+    if (!state) return fail(400, 'Saved progress could not be verified. Your progress has been kept.');
+    const session = input.token ? await sessionFor(req, env, input.token) : null;
+    if (session && (session.number !== number || session.fingerprint !== puzzleFingerprint(puzzle))) return fail(409, 'Session and puzzle do not match.');
+    const stored = session?.play_state ? restorePlay(JSON.parse(session.play_state), ctx, number) : null;
+    if (session?.play_state && !stored) return fail(409, 'Saved online run is unavailable.');
+    if (input.action === undefined) {
+      // Resume the authoritative game after a lost response or a stale cloud/local save.
+      if (stored && playCore(stored) !== playCore(state)) state = stored;
+      return json({ ...playView(ctx, state), finishedAt: session?.finished_at ?? null });
+    }
+    if (session?.last_move && typeof input.moveId === 'string') {
+      const previous = JSON.parse(session.last_move) as { id: string; events: import('../src/engine/types.ts').GameEvent[] };
+      if (previous.id === input.moveId && stored) {
+        if (isComplete(stored, puzzle)) await recordCompletion(env, session, stored);
+        return json(playView(ctx, stored, previous.events));
+      }
+    }
+    if (stored && playCore(stored) !== playCore(state)) return fail(409, 'Your online run changed. Reload to resume it.');
+    const action = input.action as { type?: unknown; discardInvalid?: unknown } | null;
+    if (!action || !['link', 'guess/submit', 'hint', 'panel/close'].includes(String(action.type))) return fail(400, 'Invalid play action');
+    const checked = action.type === 'guess/submit'
+      ? { type: 'guess/submit' as const, discardInvalid: action.discardInvalid === true }
+      : { type: action.type as 'link' | 'hint' | 'panel/close' };
+    const result = transition(ctx, state, checked);
+    if (session) {
+      if (typeof input.moveId !== 'string' || !/^[a-zA-Z0-9-]{1,64}$/.test(input.moveId)) return fail(400, 'Invalid move identity');
+      const saved = await query(env.DB, 'UPDATE sessions SET play_state = ?, play_revision = play_revision + 1, last_move = ? WHERE token = ? AND play_revision = ?',
+        JSON.stringify(result.state), JSON.stringify({ id: input.moveId, events: result.events }), session.token, session.play_revision).run();
+      if (!saved.meta.changes) return fail(409, 'Your online run changed. Reload to resume it.');
+      if (isComplete(result.state, puzzle)) await recordCompletion(env, session, result.state);
+    }
+    return json(playView(ctx, result.state, result.events));
   }
   if (url.pathname === '/api/session' && method === 'POST') {
     const input = await body(req);
@@ -72,8 +133,8 @@ async function requestHandler(req: Request, env: Env): Promise<Response> {
     if (!ranked || input.fingerprint !== puzzleFingerprint(puzzle)) return fail(409, 'This is an offline practice puzzle');
     const token = [...crypto.getRandomValues(new Uint8Array(32))].map(v => v.toString(16).padStart(2, '0')).join('');
     const startedAt = Date.now();
-    await query(env.DB, 'INSERT INTO sessions (token, number, fingerprint, started_at, owner_id) VALUES (?, ?, ?, ?, ?)',
-      token, number, input.fingerprint, startedAt, userId(req)).run();
+    await query(env.DB, 'INSERT INTO sessions (token, number, fingerprint, started_at, owner_id, play_state) VALUES (?, ?, ?, ?, ?, ?)',
+      token, number, input.fingerprint, startedAt, userId(req), JSON.stringify(newGame(puzzle, number))).run();
     return json({ token, startedAt });
   }
   if (url.pathname === '/api/finish' && method === 'POST') {
@@ -86,14 +147,13 @@ async function requestHandler(req: Request, env: Env): Promise<Response> {
     if (session.finished_at !== null) return json({ elapsedMs: session.elapsed_ms, verified: true });
     const { puzzle } = await dailyPuzzle(env.DB, session.number);
     if (session.fingerprint !== puzzleFingerprint(puzzle)) return fail(409, 'Puzzle mismatch');
-    const state = replayRun({ puzzle, validWords }, session.number, input.steps);
+    // Existing pre-upgrade sessions retain their replay path; all new sessions
+    // must finish the game actually accepted by /api/play.
+    const state = session.play_state
+      ? restorePlay(JSON.parse(session.play_state), { puzzle, validWords }, session.number)
+      : replayRun({ puzzle, validWords }, session.number, input.steps);
     if (!state || !isComplete(state, puzzle)) return fail(400, 'Complete the puzzle before posting a time');
-    const finishedAt = Date.now(), elapsed = finishedAt - session.started_at;
-    if (elapsed < 1000 || elapsed > 172800000) return fail(400, 'This run is outside the timed session window');
-    const summary = summarize(state);
-    await query(env.DB, `UPDATE sessions SET finished_at = ?, elapsed_ms = ?, division = ?, guesses = ?,
-      wrong_links = ?, hints = ?, assists = ?, owner_id = COALESCE(owner_id, ?) WHERE token = ? AND finished_at IS NULL`, finishedAt, elapsed,
-      rankDivision(state), summary.totalGuesses, summary.wrongLinks, summary.hintsUsed, summary.assisted, userId(req), session.token).run();
+    if (!await recordCompletion(env, session, state)) return fail(400, 'This run is outside the timed session window');
     const result = await sessionFor(req, env, session.token);
     return json({ elapsedMs: result.elapsed_ms, verified: true });
   }
@@ -162,7 +222,11 @@ async function requestHandler(req: Request, env: Env): Promise<Response> {
     const game = restoreGame(input.game, { puzzle, validWords }, number);
     const run = input.run === null ? null : parseRun(input.run, puzzle);
     if (!game || (input.run !== null && !run) || !Number.isInteger(input.revision) || Number(input.revision) < 0) return fail(400, 'Invalid saved progress');
-    if (run?.token) await sessionFor(req, env, run.token);
+    if (run?.token) {
+      const session = await sessionFor(req, env, run.token);
+      if (session.number !== number || session.fingerprint !== run.fingerprint) return fail(409, 'Session and puzzle do not match.');
+      if (session.play_state && playCore(JSON.parse(session.play_state) as GameState) !== playCore(game)) return fail(409, 'Your online run changed. Reload to resume it.');
+    }
     const revision = Number(input.revision);
     const result = revision === 0
       ? await query(env.DB, 'INSERT OR IGNORE INTO progress (owner_id, number, game, run, revision, updated_at) VALUES (?, ?, ?, ?, 1, ?)',
@@ -209,7 +273,7 @@ export default {
     catch (error) {
       if (error instanceof HttpError) return json({ error: error.message }, error.status);
       console.error('Missing Link request unavailable', error instanceof Error ? error.message : 'unknown');
-      return json({ error: 'Online features are temporarily unavailable. Your puzzle is still playable.' }, 503);
+      return json({ error: 'Connection unavailable. Your progress is saved; please try again.' }, 503);
     }
   },
 };

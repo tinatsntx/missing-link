@@ -35,7 +35,7 @@ All npm scripts are cross-platform (Windows, macOS, Linux).
 | Unit tests (Vitest) | `npm test` |
 | Unit tests with 100% engine coverage gate | `npm run coverage` |
 | Validate puzzle data | `npm run validate` |
-| Build the single file `dist/index.html` | `npm run build` |
+| Build protected hosted and local offline artifacts | `npm run build` |
 | Preview the build (http://localhost:4173) | `npm run preview` |
 | End-to-end tests (Playwright, Chromium) | `npm run test:e2e` |
 | Online API/UI tests against a local Worker and real SQLite/D1 | `npm run test:online` |
@@ -51,17 +51,21 @@ The full definition-of-done chain:
 npm ci && npm run typecheck && npm run lint && npm test && npm run validate && npm run build && npm run test:e2e
 ```
 
-`npm run test:e2e` tests the **built** file, so run `npm run build` first. It serves `dist/` with `vite preview`, also opens `dist/index.html` over `file://`, and writes screenshots to `artifacts/screenshots/` (board, a solve panel mid-game, the solved board and the results, each at 390×844 light, 390×844 dark and 1280×800 light). The HTML report goes to `playwright-report/`.
+`npm run test:e2e` tests the **built offline** file, so run `npm run build` first. It serves `artifacts/offline/` with `vite preview`, also opens `artifacts/offline/index.html` over `file://`, and writes screenshots to `artifacts/screenshots/` (board, a solve panel mid-game, the solved board and the results, each at 390×844 light, 390×844 dark and 1280×800 light). The HTML report goes to `playwright-report/`.
 
-### The single-file build
+### Protected hosting and the offline artifact
 
-`npm run build` produces a self-contained `dist/index.html` under 400 KB with all
-JavaScript, CSS, puzzles and the dictionary inlined. Open it straight from disk.
-On disk, only optional fonts use the network. When hosted, the game also calls
-its own API for daily assignments, times, profiles and optional play statistics.
-Failures never prevent offline play. The build also produces a Cloudflare ESM
-Worker at `dist/server/index.js`, its hosting manifest and generated migrations
-for ChatGPT Sites. These server files are not needed to open the offline game.
+`npm run build` produces the protected hosted client at `dist/index.html`,
+the existing Cloudflare Worker at `dist/server/index.js`, and Sites metadata
+and migrations. The browser receives only earned clues/feedback; answer checking
+uses the Worker. Connection failures retain the saved game and offer retry.
+Only `dist/` belongs in the Sites deployment archive.
+
+The self-contained offline game remains at `artifacts/offline/index.html`,
+under 400 KB. Open it from disk; only optional fonts use the network.
+It necessarily contains its answers and must never be included in the hosted
+archive. Use `npm run preview -- --outDir artifacts/offline` to preview it.
+See [answer security and publication](docs/ANSWER-SECURITY.md).
 
 For local online development: build, run `npm run db:local`, then
 `npm run dev:online`. The public ChatGPT sign-in redirects belong to Sites and
@@ -72,10 +76,10 @@ locally rather than inventing an app-owned sign-in flow.
 
 | Parameter | Effect |
 |---|---|
-| `?p=N` | Load puzzle number `N` directly (for testing and sharing). Its progress is saved under its own number. Numbers past the last stored puzzle cycle through the content: `((N-1) % count) + 1`. |
+| `?p=N` | Load puzzle number `N` directly (for testing and sharing). Its progress is saved under its own number. The local offline artifact cycles numbers past the bank: `((N-1) % count) + 1`. Hosted future dates are unavailable until the day exists in UTC+14. |
 | `?reset=1` | Clear the saved game for the loaded puzzle (today's, or the one chosen with `?p=`), then drop `reset` from the address bar so a reload keeps new progress. Stats are kept. |
 
-Example: `dist/index.html?p=4&reset=1` starts puzzle #4 from scratch.
+Example: `artifacts/offline/index.html?p=4&reset=1` starts puzzle #4 from scratch.
 
 Without `?p=`, the puzzle is chosen by the player's **local** date: puzzle #1 is the `epoch` date in `data/puzzles.json`, #2 the next day, and so on.
 
@@ -118,7 +122,7 @@ The engine has its own TypeScript project without the DOM library, and lint rule
 
 Progress is saved after every action under `missing-link:v1:game:<number>`, with stats under `missing-link:v1:stats`, the tutorial flag under `missing-link:v1:seen-help`, and the high-contrast preference under `missing-link:v1:high-contrast`. If `localStorage` is missing or throws (private mode, sandboxed frames, a full quota), the game keeps working in memory without persistence.
 
-Timing, cached daily clues and the statistics preference also use `src/storage.ts`.
+Timing and the statistics preference also use `src/storage.ts`.
 Signed-in progress, profiles, verified runs and shared leaderboards live in D1.
 Concurrent cloud saves use revisions; a conflicting device is asked to reload
 instead of overwriting another device's progress. `?reset=1` starts a new run;
@@ -131,8 +135,10 @@ bounded counts of completion, guesses, hints, revealed answers and wrong links,
 plus optional difficulty feedback. It stores no typed guesses, pointer paths,
 email addresses or IP addresses in the improvement tables. Turning sharing off
 removes the current run's contribution; a temporary connection failure retries
-on subsequent saves or reload. Score verification separately replays submitted
-guesses without retaining the transcript in the server's score tables.
+on subsequent saves or reload. New ranked sessions retain their current game
+(including submitted guesses) to enforce accepted moves and freeze completion
+on the server. These guesses are never written to improvement tables. Existing
+pre-upgrade sessions retain replay verification until a checked move upgrades them.
 
 After at least **20 contributed observations of a group**, the server can choose
 among 16 validated future combinations using completion, guessing effort,
@@ -144,9 +150,10 @@ not autonomous rewriting of puzzles or rules. With no data it uses the baseline.
 
 The site uses only Sites dispatch's verified identity headers. Public leaderboards
 show the chosen nickname and member badge; emails are neither saved nor displayed.
-Guests use unguessable session tokens. Same-origin checks protect writes. Source
-contains the answers for offline play, so this is a community leaderboard rather
-than a prize-bearing or fraud-proof contest. There are no prizes or payments.
+Guests use unguessable session tokens. Same-origin checks protect writes. The protected hosted client has no answer bank. New ranked sessions verify moves
+against server-held progress. The separate offline artifact and prior releases
+contain legacy answers, so this remains a community leaderboard rather than
+a prize-bearing or fraud-proof contest. There are no prizes or payments.
 
 ## Publication and proof
 

@@ -92,10 +92,10 @@ export class RunTracker {
     const { boot } = this.options;
     const firstMove = action.type === 'card/toggle' || action.type === 'link' || action.type.startsWith('input/');
     if (!this.run && firstMove && !isComplete(next, boot.ctx.puzzle)) {
-      this.publish(startRun(boot.ctx.puzzle, Date.now()));
+      this.publish({ ...startRun(boot.ctx.puzzle, Date.now()), fingerprint: boot.remote?.fingerprint ?? puzzleFingerprint(boot.ctx.puzzle) });
       // Old/local state without a complete transcript is a practice run.
       if (boot.hosted && boot.ranked && boot.state.groups.length === 0 && boot.state.attempts.length === 0) {
-        this.starting = api<{ token: string; startedAt: number }>('/api/session', { number: boot.number, fingerprint: puzzleFingerprint(boot.ctx.puzzle) })
+        this.starting = api<{ token: string; startedAt: number }>('/api/session', { number: boot.number, fingerprint: boot.remote?.fingerprint ?? puzzleFingerprint(boot.ctx.puzzle) })
           .then(session => {
             if (this.run) this.publish({ ...this.run, token: session.token });
             this.options.onStatus('Online run started. Breaks count toward your time.');
@@ -110,6 +110,10 @@ export class RunTracker {
     clearTimeout(this.timer);
     this.timer = setTimeout(() => { void this.flush(); }, 700);
     if (this.run?.finishedAt !== null && this.run) void this.finish();
+  }
+  async sessionToken(): Promise<string | null> {
+    await this.starting;
+    return this.run?.token ?? null;
   }
   async finish(): Promise<void> {
     if (this.finishing) return this.finishing;
@@ -140,10 +144,16 @@ export class RunTracker {
     this.telemetryQueue = this.telemetryQueue.catch(() => {}).then(() => {
       if (!token || (consent && !this.consent)) return;
       return api('/api/telemetry', { token, consent, ...(consent ? {
-        metrics: playMetrics(this.state, this.options.boot.ctx.puzzle), feedback,
+        metrics: this.metrics(), feedback,
       } : {}) });
     });
     return this.telemetryQueue;
+  }
+  private metrics() {
+    const metrics = playMetrics(this.state, this.options.boot.ctx.puzzle);
+    const remote = this.options.boot.remote;
+    if (remote) metrics.groups = metrics.groups.map((g, i) => ({ ...g, key: remote.groupKeys[this.state.groups[i].group] }));
+    return metrics;
   }
   async feedback(value: string) {
     if (!this.consent || !this.run?.token) throw new Error('Enable anonymous play statistics to send feedback.');

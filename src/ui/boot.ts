@@ -28,6 +28,12 @@ export interface Boot {
   revision: number;
   cloudNotice: string;
   reset: boolean;
+  remote?: {
+    fingerprint: string;
+    rows: import('../engine/types.ts').GuessRow[][];
+    groupKeys: string[];
+    play: (state: GameState, action: import('../engine/types.ts').Action, token: string | null) => Promise<import('../engine/game.ts').Transition>;
+  };
 }
 
 export function boot(search: string, now: Date): Boot {

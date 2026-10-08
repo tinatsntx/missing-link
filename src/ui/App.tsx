@@ -65,6 +65,8 @@ export function App({ boot }: { boot: Boot }) {
   const [communityStatus, setCommunityStatus] = useState(boot.cloudNotice);
   const [tracker] = useState(() => new RunTracker({ boot, onRun: setRun, onStatus: setCommunityStatus }));
   const gameRef = useRef(game);
+  const pendingMove = useRef(false);
+  const queuedInput = useRef<Action[]>([]);
   const [stats, setStats] = useState<Stats>(boot.stats);
   const statsRef = useRef<Stats>(boot.stats);
   const [highContrast, setHighContrast] = useState(boot.highContrast);
@@ -214,16 +216,37 @@ export function App({ boot }: { boot: Boot }) {
 
   const dispatch = useCallback(
     (action: Action) => {
-      const t = transition(ctx, gameRef.current, action);
-      if (t.state !== gameRef.current) {
-        gameRef.current = t.state;
-        setGame(t.state);
-        storage.setJSON(KEYS.game(number), t.state);
-        tracker.observe(action, t.events, t.state);
+      if (pendingMove.current) {
+        if (action.type.startsWith('input/') || action.type === 'wheel/shuffle') queuedInput.current.push(action);
+        return;
       }
-      if (t.events.length) handleEvents(t.events, t.state);
+      const apply = (t: ReturnType<typeof transition>) => {
+        if (t.state !== gameRef.current) {
+          gameRef.current = t.state;
+          setGame(t.state);
+          storage.setJSON(KEYS.game(number), t.state);
+          tracker.observe(action, t.events, t.state);
+        }
+        if (t.events.length) handleEvents(t.events, t.state);
+      };
+      if (boot.remote && ['link', 'guess/submit', 'hint', 'panel/close'].includes(action.type)) {
+        pendingMove.current = true;
+        showToast('Checking your move…', 5000);
+        void tracker.sessionToken().then(token => boot.remote!.play(gameRef.current, action, token)).then(t => {
+          setToast(null);
+          apply(t);
+        }).catch(() => {
+          const message = 'Connection unavailable or run changed. Retry your move, or reload to resume.';
+          showToast(message, LONG_TOAST_MS);
+          announce(message);
+        }).finally(() => {
+          pendingMove.current = false;
+          const queued = queuedInput.current.splice(0);
+          for (const input of queued) dispatchRef.current(input);
+        });
+      } else apply(transition(ctx, gameRef.current, action));
     },
-    [ctx, handleEvents, number, tracker],
+    [announce, boot.remote, ctx, handleEvents, number, showToast, tracker],
   );
 
   useEffect(() => {
@@ -380,6 +403,7 @@ export function App({ boot }: { boot: Boot }) {
               key={progress.group}
               group={activeGroup}
               progress={progress}
+              scoredRows={boot.remote?.rows[progress.group]}
               input={game.input}
               wheelOrder={game.wheelOrder}
               ui={panelUi}
