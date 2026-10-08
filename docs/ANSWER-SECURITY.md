@@ -1,13 +1,13 @@
 # Hosted answer-protection handoff
 
-The source leak is closed in the local candidate on `fix/hosted-answer-exposure`.
-Production remains unchanged until the owner approves publication.
+The source leak is closed in the candidate on `fix/hosted-answer-exposure`.
+The owner approved pushing and deploying the fix on 2026-10-08; publication status
+must be verified from the Sites deployment result.
 
 ## Publication
 
-1. Review the branch and its acceptance evidence. Any PR must remain draft until
-   the parent/owner approves the exact changes. No merge or deployment is authorized
-   by this task.
+1. Review the branch and its acceptance evidence. Any PR must remain draft.
+   The owner authorized push and deployment; merging GitHub main is not requested.
 2. Push the approved source commit to the private repository
    https://github.com/tinatsntx/missing-link and build from that exact commit.
 3. Package **only `dist/`** for the existing Sites project
@@ -31,6 +31,8 @@ as a local artifact but cannot also protect its embedded answers. Hosted future
 previews are closed until the date exists in UTC+14; normal puzzle selection
 remains the player's local date. Guess limits, hints, assisted reveals, shuffle,
 score divisions, streaks, saved games, and leaderboard uniqueness remain intact.
+If a saved member run needs authentication again, the startup screen links to
+the existing ChatGPT sign-in flow without modifying the saved game, token or timer.
 
 Old published answers cannot be made secret again. New ranked runs now use
 server-accepted moves, but this is still a community game, not a bot-proof or

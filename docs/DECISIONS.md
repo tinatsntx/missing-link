@@ -173,7 +173,9 @@ Puzzle content was not changed. `npm run validate` passes with 0 errors and 0 wa
 - Hosted play requires a connection to check links, guesses, hints and panel
   transitions. Typing, selecting, wheel input and shuffling stay responsive locally.
   A failed request retains the move and saved game; retries reuse a move identity.
-  Startup errors offer Retry and leave local saves intact. This intentionally
+  Startup errors offer Retry and leave local saves intact. Authentication failures
+  also offer a top-level ChatGPT sign-in link to recover the original account
+  without clearing or replacing the saved game, session token or timer. This intentionally
   supersedes the old hosted offline fallback, which exposed every solution.
 - Server views reveal no unlinked group membership, category, answer, explanation,
   rivals or author notes. A linked group receives its wheel; hints reveal its

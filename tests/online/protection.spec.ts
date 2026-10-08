@@ -4,6 +4,43 @@ import { ctxFor } from '../e2e/states.ts';
 import { replayRun, startRun } from '../../src/engine/run.ts';
 import { dayOne } from './clock.ts';
 
+
+test('member sign-out and account switching preserve the run and offer sign-in recovery', async ({ page, context }) => {
+  const identity = { 'oai-authenticated-user-id': `recovery-${Date.now()}`, 'oai-authenticated-user-email': 'player@example.test' };
+  await context.setExtraHTTPHeaders(identity);
+  await skipHelp(page); await page.goto('/?p=1&reset=1');
+  await linkByClick(page, ['BASS','PERCH','SOLE']);
+  await keyboardGuess(page, 'SKATE', 0);
+  await expect(page.getByText('Progress saved to your account.', { exact: true })).toBeVisible();
+  const saved = await page.evaluate(() => ({
+    game: localStorage.getItem('missing-link:v1:game:1'),
+    run: localStorage.getItem('missing-link:v1:run:1'),
+  }));
+  for (const headers of [{}, { 'oai-authenticated-user-id': 'different-account', 'oai-authenticated-user-email': 'other@example.test' }] as Record<string, string>[]) {
+    await context.setExtraHTTPHeaders(headers);
+    await page.reload();
+    await expect(page.getByRole('status')).toContainText('account that started this puzzle');
+    const signIn = page.getByRole('link', { name: 'Sign in with ChatGPT' });
+    await expect(signIn).toHaveAttribute('href', '/signin-with-chatgpt?return_to=%2F%3Fp%3D1');
+    await expect(signIn).toHaveAttribute('target', '_top');
+    await page.getByRole('button', { name: 'Try again' }).click();
+    await expect(page.getByRole('button', { name: 'Try again' })).toBeEnabled();
+    expect(await page.evaluate(() => ({
+      game: localStorage.getItem('missing-link:v1:game:1'),
+      run: localStorage.getItem('missing-link:v1:run:1'),
+    }))).toEqual(saved);
+  }
+  await page.screenshot({ path: 'artifacts/screenshots/protected-sign-in-recovery.png', fullPage: true });
+  await context.setExtraHTTPHeaders(identity);
+  await page.getByRole('button', { name: 'Try again' }).click();
+  await expect(page.locator('.grid-row[data-row="0"]')).toHaveAttribute('aria-label', 'Guess 1: SKATE');
+  const resumed = await page.evaluate(() => JSON.parse(localStorage.getItem('missing-link:v1:run:1')!));
+  expect(resumed.startedAt).toBe(JSON.parse(saved.run!).startedAt);
+  expect(resumed.token).toBe(JSON.parse(saved.run!).token);
+  await keyboardGuess(page, 'SHARK', 1);
+  await expect(page.locator('.outcome')).toContainText('Solved in 2 guesses');
+});
+
 test.beforeEach(async ({ context }) => { await dayOne(context); });
 
 test('published artifact and unauthenticated endpoints contain no private answer bank', async ({ request, page }) => {

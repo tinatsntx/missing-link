@@ -13,6 +13,10 @@ export interface LeaderRow { nickname: string; elapsedMs: number; guesses: numbe
 
 export const ONLINE = location.protocol === 'http:' || location.protocol === 'https:';
 
+export class ApiError extends Error {
+  constructor(public status: number, message: string) { super(message); }
+}
+
 export async function api<T>(path: string, input?: unknown): Promise<T> {
   if (!ONLINE) throw new Error('Online features need the published game. Your puzzle works offline.');
   const response = await fetch(path, { method: input === undefined ? 'GET' : 'POST',
@@ -20,7 +24,7 @@ export async function api<T>(path: string, input?: unknown): Promise<T> {
     ...(input === undefined ? {} : { body: JSON.stringify(input) }), signal: AbortSignal.timeout(5000) });
   if (!response.headers.get('content-type')?.includes('application/json')) throw new Error('Community features are available on the published game.');
   const data = await response.json() as { error?: string };
-  if (!response.ok) throw new Error(data.error ?? 'Online features are temporarily unavailable. Try again.');
+  if (!response.ok) throw new ApiError(response.status, data.error ?? 'Online features are temporarily unavailable. Try again.');
   return data as T;
 }
 

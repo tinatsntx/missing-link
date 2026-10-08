@@ -1,10 +1,11 @@
 # Missing Link answer-security acceptance - 2026-10-08
 
-Local candidate only; no production deployment, push, merge, or PR was performed.
+Pre-publication acceptance for the owner-approved push and deployment.
+No GitHub main merge or PR is requested; deployment evidence is recorded separately.
 Branch: `fix/hosted-answer-exposure`. Base: `d3090fe4db366fe8497fc6f3df565bf04d14790b`.
 
 The final `npm run verify` chain passed from a clean Windows install at
-2026-10-08 13:55:38 UTC. The machine-readable command results and full logs
+2026-10-08 14:14:51 UTC. The machine-readable command results and full logs
 are in `artifacts/verification/results.json` and adjacent log files.
 
 | Check | Result |
@@ -14,10 +15,10 @@ are in `artifacts/verification/results.json` and adjacent log files.
 | Engine and safe-storage coverage | 100% statements, branches, functions and lines |
 | Puzzle validation | 365 combinations / 1,460 groups, zero errors |
 | Warnings | 1,390 expected legacy answer-reuse warnings |
-| Protected hosted HTML | 308,269 bytes; no private bank import |
-| Separate offline artifact | 395,765 bytes; below 400,000 |
+| Protected hosted HTML | 308,701 bytes; no private bank import |
+| Separate offline artifact | 395,847 bytes; below 400,000 |
 | Original game/file-protocol/accessibility/browser checks | 64 passed |
-| Built Worker and real local D1 browser checks | 7 passed |
+| Built Worker and real local D1 browser checks | 8 passed |
 | Original puzzle data | Identical Git blob 87a25653f7d2bcdce4d9ab8f8bfcbe975d062f86 |
 | Whitespace/diff validation | Passed |
 
@@ -34,8 +35,11 @@ member profile/history and cross-context resume, reloads, reset/repeated play
 without doubled statistics, connection retry without duplicate guesses, and
 six-miss reveal persistence. Identity is emulated in isolated local test contexts.
 Tests used the user's browser tooling against local servers and local D1 only.
+Sign-out and account-switch recovery preserve saved game/run bytes and restore
+the original token, timer and guesses after signing back into the original account.
+An in-memory migration check retained every seeded pre-upgrade table record.
 
-Seventeen acceptance images were visually inspected across board, mid-solve,
+Eighteen acceptance images were visually inspected across board, mid-solve,
 solved board and results in mobile light/dark and desktop light, plus hosted
 board/panel, assisted reveal, leaderboard and profile. Persistent controls and
 text remain readable without horizontal clipping. The hosted panel capture
