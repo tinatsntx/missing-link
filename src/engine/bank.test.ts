@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import original from '../../data/puzzles.json';
 import extended from '../../data/extended-bank.json';
-import { expandBank } from './bank.ts';
+import { expandBank, remixConflict } from './bank.ts';
 import type { ExtendedBank } from './bank.ts';
 import type { PuzzleFile } from './types.ts';
 import { canForm, wheelSpells } from './wheel.ts';
@@ -25,4 +25,19 @@ it('preserves the seven originals and makes 365 distinct valid combinations', ()
       }
     }
   }
+});
+
+it('keeps clashing categories and shared targets out of remixed days', () => {
+  const data = expandBank(original as PuzzleFile, extended as ExtendedBank);
+  // #1–14 were published before this check and stay as served: original #7 pairs
+  // weather with ___fall by design, and #10 and #13 repeat a target as a rival.
+  const conflicts = data.puzzles.flatMap(p => remixConflict(p.groups) ? [`#${p.id} ${remixConflict(p.groups)}`] : []);
+  expect(conflicts).toEqual([
+    '#7 Weather and ___fall share cards',
+    '#10 ELBOW is a target in two groups',
+    '#13 STORM is a target in two groups',
+  ]);
+  const [fish, music] = data.puzzles[0].groups;
+  expect(remixConflict([fish, { ...music, rivals: ['SKATE'] }])).toBe('SKATE is a target in two groups');
+  expect(remixConflict(data.puzzles[0].groups)).toBeNull();
 });
