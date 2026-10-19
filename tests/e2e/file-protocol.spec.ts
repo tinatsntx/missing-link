@@ -9,8 +9,8 @@ const FILE_URL = pathToFileURL(DIST).href;
 
 test.use({ viewport: { width: 390, height: 844 } });
 
-test('dist/index.html is one self-contained file under 400 KB', async ({ page }) => {
-  expect(statSync(DIST).size).toBeLessThan(400 * 1024);
+test('dist/index.html is one self-contained file under 500 KB', async ({ page }) => {
+  expect(statSync(DIST).size).toBeLessThan(500_000);
   const external: string[] = [];
   page.on('request', (req) => {
     const url = req.url();

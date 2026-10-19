@@ -21,9 +21,11 @@ This log records judgment calls and every deviation from a SHOULD in `SPEC.md`, 
   more than one valid grouping.
 - Bank explanations follow one pattern, so they are now derived when the game
   loads instead of stored. The text is identical for all 47 earlier groups. This
-  keeps the offline file at 398,298 bytes, under the 400,000-byte build check.
-  The headroom is small; the next batch will need more trimming or a higher
-  owner-approved limit.
+  keeps the offline file at 398,298 bytes.
+- The owner then raised the offline size limit to 500 KB (SPEC §4.1, §7.3 and
+  V2). The build and e2e checks both use 500,000 bytes; the e2e test previously
+  allowed 400 KiB while the build allowed 400,000 bytes. This leaves room for
+  roughly 500 more groups.
 - CAIRO and VIRGO are missing from the word list. Like APRIL, they are still
   valid guesses because answers and rivals are always accepted.
 

@@ -55,7 +55,7 @@ npm ci && npm run typecheck && npm run lint && npm test && npm run validate && n
 
 ### The single-file build
 
-`npm run build` produces a self-contained `dist/index.html` under 400 KB with all
+`npm run build` produces a self-contained `dist/index.html` under 500 KB with all
 JavaScript, CSS, puzzles and the dictionary inlined. Open it straight from disk.
 On disk, only optional fonts use the network. When hosted, the game also calls
 its own API for daily assignments, times, profiles and optional play statistics.
