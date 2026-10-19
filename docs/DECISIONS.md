@@ -2,6 +2,31 @@
 
 This log records judgment calls and every deviation from a SHOULD in `SPEC.md`, newest first.
 
+## 2026-10-19: Larger group bank and rotation (Claude)
+
+- The owner asked for more puzzles and left the count to me. 75 groups meant any
+  group came back about every 18 days, and as soon as 6 days later. I added 45
+  drafted groups (11 yellow, 10 green, 11 blue, 13 purple), giving 30 per
+  difficulty. They are listed in `data/group-seeds.json`
+  after `___ware` and still need the owner's content review before merge.
+- The generator now picks each future day from each difficulty's least recently
+  used groups. No group returns within 29 days after #15, which is the last
+  frozen day. Days #1–15 are unchanged.
+- Each draft was checked for an 8-tile wheel with at least 10 dictionary words
+  and for cards that fit another group's link. Two-way fits found by word
+  frequency (for example, SAND/TAR between ___paper and ___pit) were fixed by
+  swapping cards. The remaining risky pairs were added to `CATEGORY_CLASHES`,
+  including three older pairs the first review missed: ___room/___time
+  (SHOWtime, BEDroom), ___man/___work and ___man/___side. Only original #7 has
+  more than one valid grouping.
+- Bank explanations follow one pattern, so they are now derived when the game
+  loads instead of stored. The text is identical for all 47 earlier groups. This
+  keeps the offline file at 398,298 bytes, under the 400,000-byte build check.
+  The headroom is small; the next batch will need more trimming or a higher
+  owner-approved limit.
+- CAIRO and VIRGO are missing from the word list. Like APRIL, they are still
+  valid guesses because answers and rivals are always accepted.
+
 ## 2026-10-18: Remixed-day fairness review (Claude)
 
 - Reviewed all 365 days for boards with more than one valid grouping, using
