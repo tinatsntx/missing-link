@@ -2,6 +2,23 @@
 
 This log records judgment calls and every deviation from a SHOULD in `SPEC.md`, newest first.
 
+## 2026-10-18: Remixed-day fairness review (Claude)
+
+- Reviewed all 365 days for boards with more than one valid grouping, using
+  compound-word frequencies and a hand-checked list of cross-fitting cards.
+  Eight future remixed days had two to four valid groupings. Examples: #115 put
+  Clothing with Footwear (SOCK and SANDAL swap), #64 put ___line with ___land
+  (MAINline/HEADland), and #92 and #237 put ___room with Fire___ (fireball/workroom).
+  The game would have rejected a correct grouping on each one.
+- `remixConflict` (engine) now rejects category pairs that share cards and any word
+  that is a target in two groups of one day. The generator keeps every existing day
+  that still passes and never changes days up to tomorrow, so it replaced 24 future
+  days (#64 onward). Re-running it changes nothing. Group content and wheels did
+  not change.
+- Not changed, reported instead: original #7 has two valid groupings (RAIN is
+  weather and SNOW makes snowfall), but `data/puzzles.json` is off limits. Served
+  days #10 and #13 repeat a target as a rival (ELBOW, STORM); they stay as served.
+
 ## 2026-10-06: Owner-authorized v2 expansion (Codex)
 
 - The owner's pasted request explicitly adds times, shared leaderboards, a larger
