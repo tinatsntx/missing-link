@@ -164,7 +164,7 @@ Info table, one row per group: puzzle, difficulty, category, answer, rivals, and
 
 ### 4.1 Stack
 - **Vite + React 19 + TypeScript**, with `strict: true`. No UI kit and no state library.
-- **`vite-plugin-singlefile`**, so `npm run build` emits a **single self-contained `dist/index.html`** with all JS, CSS, and data inlined. It MUST work when opened directly from disk (`file://`). It is also published as a web page in that form. Target under 400 KB.
+- **`vite-plugin-singlefile`**, so `npm run build` emits a **single self-contained `dist/index.html`** with all JS, CSS, and data inlined. It MUST work when opened directly from disk (`file://`). It is also published as a web page in that form. Target under 500 KB (raised from 400 KB by the owner on 2026-10-19).
 - **Vitest** for unit tests. **Playwright (`@playwright/test`)** for end-to-end tests.
 - npm scripts MUST be cross-platform. The owner develops on **Windows**, so avoid `rm -rf`, `&&`-chained env vars, and bash-only syntax.
 
@@ -276,7 +276,7 @@ Scenarios:
 
 ### 7.3 Definition of done
 - `npm ci && npm run typecheck && npm run lint && npm test && npm run validate && npm run build && npm run test:e2e` all pass.
-- `dist/index.html` is a single file under 400 KB that plays correctly from `file://`.
+- `dist/index.html` is a single file under 500 KB that plays correctly from `file://`.
 - **Look at your screenshots** and fix anything cramped, overlapping, clipped, or off-brand before declaring done.
 - `README.md` covers how to run, build, test, add a puzzle (with a validator reminder), and the `?p=` and `?reset=1` params.
 - `docs/DECISIONS.md` lists every SHOULD you deviated from, plus any judgment calls.

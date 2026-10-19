@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import original from '../../data/puzzles.json';
 import extended from '../../data/extended-bank.json';
-import { expandBank, remixConflict } from './bank.ts';
+import { expandBank, explainGroup, remixConflict } from './bank.ts';
 import type { ExtendedBank } from './bank.ts';
 import type { PuzzleFile } from './types.ts';
 import { canForm, wheelSpells } from './wheel.ts';
@@ -40,4 +40,18 @@ it('keeps clashing categories and shared targets out of remixed days', () => {
   const [fish, music] = data.puzzles[0].groups;
   expect(remixConflict([fish, { ...music, rivals: ['SKATE'] }])).toBe('SKATE is a target in two groups');
   expect(remixConflict(data.puzzles[0].groups)).toBeNull();
+});
+
+it('rotates groups so none returns within four weeks after the served days', () => {
+  const data = expandBank(original as PuzzleFile, extended as ExtendedBank);
+  const lastSeen = new Map<string, number>();
+  for (const puzzle of data.puzzles) {
+    for (const group of puzzle.groups) {
+      const previous = lastSeen.get(group.category);
+      // #1–15 were served before rotation began.
+      if (previous !== undefined && puzzle.id > 15) expect(puzzle.id - previous, `${group.category} #${puzzle.id}`).toBeGreaterThanOrEqual(28);
+      lastSeen.set(group.category, puzzle.id);
+    }
+  }
+  expect(explainGroup({ category: '___fly', cards: ['BUTTER'], answer: 'HORSE' } as never)).toBe('butterfly, horsefly.');
 });

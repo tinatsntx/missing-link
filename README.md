@@ -55,7 +55,7 @@ npm ci && npm run typecheck && npm run lint && npm test && npm run validate && n
 
 ### The single-file build
 
-`npm run build` produces a self-contained `dist/index.html` under 400 KB with all
+`npm run build` produces a self-contained `dist/index.html` under 500 KB with all
 JavaScript, CSS, puzzles and the dictionary inlined. Open it straight from disk.
 On disk, only optional fonts use the network. When hosted, the game also calls
 its own API for daily assignments, times, profiles and optional play statistics.
@@ -87,8 +87,13 @@ Without `?p=`, the puzzle is chosen by the player's **local** date: puzzle #1 is
    tiles. Both targets must plausibly fit the category.
 2. Run `npm run generate:bank`. It searches filler letters, shuffles wheels to
    avoid giving away targets, validates them, and writes a compact 365-day
-   schedule to `data/extended-bank.json`. Existing published daily assignments
-   remain frozen in D1 even if this fallback schedule changes in a later release.
+   schedule to `data/extended-bank.json`. Days up to tomorrow never change; later
+   days rotate through each difficulty's least recently used groups. Existing
+   published daily assignments remain frozen in D1 as well.
+   Append new seeds at the end: a group's position fixes its wheel.
+   If a new group's cards also fit another group's link (SAND makes sandpit and
+   TAR makes tar paper), add the pair to `CATEGORY_CLASHES` in
+   `src/engine/bank.ts` so the two never share a day.
 3. **Run `npm run validate` before committing.** It checks all original and
    generated puzzles, prints the wheel-word table, and reports expected answer
    reuse separately. Validation checks mechanical rules; a human still reviews
